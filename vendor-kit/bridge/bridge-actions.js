@@ -16,10 +16,16 @@ const host = origin => {
 };
 
 /** Dress this bare window as the vendor's own site, then ask. */
-function inWindow(kind, request, context) {
+async function inWindow(kind, request, context) {
   document.title = CONFIG.name;
   document.documentElement.style.setProperty("--brand", CONFIG.color);
-  document.head.append(h("link", { rel: "stylesheet", href: new URL("../styles.css", import.meta.url).href }));
+  // Wait for the styles, though not for long, so the question never flashes undressed.
+  const styles = h("link", { rel: "stylesheet", href: new URL("../styles.css", import.meta.url).href });
+  await new Promise(resolve => {
+    styles.onload = styles.onerror = resolve;
+    setTimeout(resolve, 800);
+    document.head.append(styles);
+  });
   const box = h("main", { class: "panel" });
   document.body.className = "window";
   document.body.replaceChildren(h("header", { class: "window-head" }, CONFIG.name), box);
