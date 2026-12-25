@@ -85,7 +85,7 @@ To publish, set the address: `node tools/build.mjs --base https://example.org/ra
 
 The live demo keeps the vendors under one address, each with its own manifest, agent, bridge and storage key. The browser test runs them on a different origin from the planner, which is how real vendors would be.
 
-Any provider that speaks the OpenAI chat format works, a local one included. **Compare open models** and **Demo video** in `.github/workflows/` run the assistant on a small open model on GitHub's own machines, with no key. The runtime gives each message 90 seconds, which is plenty for a hosted model. Those machines have no graphics card, so there the page's clock is slowed to match, and the video marks every wait it speeds up.
+Any provider that speaks the OpenAI chat format works, a local one included. **Compare open models** and **Demo video** in `.github/workflows/` run the assistant on a small open model on GitHub's own machines, with no key. The runtime gives each message 90 seconds, which is plenty for a hosted model. Those machines have no graphics card, so there the page's clock is slowed to match, and the video marks every wait it speeds up. There, `gpt-oss:20b` and even the small `granite4:3b` read the pasted reply correctly. Some other small models did not, which is why the plan is built on the board and never on the assistant's words.
 
 ## What is where
 
