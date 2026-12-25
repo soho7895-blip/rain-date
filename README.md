@@ -47,7 +47,7 @@ Databases solve "all of them or none of them" with a coordinator that can lock e
 - **Ask everyone before changing anything.** Quotes are reads and change nothing.
 - **Ask the hardest to undo last.** Every vendor publishes what it costs to go back. [`safestOrder()`](site/js/all-or-none/order.js) puts whoever cannot go back last, then whoever charges most.
 - **Never guess.** If a window closes without an answer, that step is "unknown". The page stops and asks the same vendor again with the same `moveId`, which can never move a booking twice.
-- **Take back in reverse** when someone refuses, or go on without them if they were only nice to have.
+- **Take back in reverse** when someone refuses, then pick another day with fresh answers. Or go on without them.
 
 `safest_order` is also a public action, so any other agent on the web can call it for its own bookings: a wedding, a film shoot, a school trip.
 

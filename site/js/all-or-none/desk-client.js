@@ -131,7 +131,12 @@ export async function askInWindow(desk, name, args) {
   if (!popup) throw new Error("Your browser blocked the vendor's window. Allow pop-ups for this page, then try again.");
   const connection = new Connection(desk);
   let sent = false;
-  const watch = setInterval(() => { if (popup.closed) connection.close("The window was closed."); }, 400);
+  const watch = setInterval(() => {
+    if (!popup.closed) return;
+    clearInterval(watch);
+    // An answer sent while the window closed may still be on its way.
+    setTimeout(() => connection.close("The window was closed."), 600);
+  }, 400);
   try {
     await connection.open(() => popup, 60000);
     sent = true;

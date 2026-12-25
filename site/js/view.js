@@ -65,7 +65,9 @@ export class View {
       main.append(h("button", { class: "primary", "data-key": "ask", onclick: this.actions.ask }, `Ask ${waiting.length === 1 ? waiting[0].name : `all ${waiting.length} vendors`} about other days`));
     } else if (!status && best) {
       main.append(h("button", { class: "primary", "data-key": "pick-best", onclick: () => this.pick(best) }, `Plan the move to ${shortDate(best)}`));
-    } else if (done || status === "undone") {
+    } else if (this.store.fellThrough()) {
+      main.append(h("button", { class: "primary", "data-key": "plan-again", onclick: () => this.planAgain() }, "Pick another day"));
+    } else if (done && this.store.state.event.example) {
       main.append(h("button", { class: "plain", "data-key": "again", onclick: () => this.actions.startAgain() }, "Start again"));
     }
   }
@@ -94,6 +96,7 @@ export class View {
       return `${NUMBER[moved] || moved} ${moved === 1 ? "vendor has" : "vendors have"} confirmed the new day, for ${money(this.store.spentCents())} in fees. Now tell the neighbours.`;
     }
     if (status === "undone") return `Nothing is split across two days. Going back cost ${money(this.store.spentCents())}.`;
+    if (status === "stopped" && this.store.fellThrough()) return "Nobody had moved yet, so nothing changed. Pick another day, or ask them again.";
     if (status === "stopped") return "Nobody is stranded yet. Take the others back, or carry on without this vendor.";
     if (status === "unknown") return "Check with that vendor before anyone else moves.";
     if (!count) return "Add the people you have booked. Some have a site this page can ask. For the rest, it writes the message and you fill in what they say.";
@@ -223,6 +226,11 @@ export class View {
     const result = this.store.chooseDay(date);
     this.report(result);
     if (result.ok) $("#plan").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
+
+  planAgain() {
+    this.report(this.store.planAgain());
+    $("#headline").scrollIntoView({ block: "center" });
   }
 
   // ---- The plan: who to ask, in which order, and the way back ----

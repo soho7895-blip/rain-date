@@ -99,8 +99,8 @@ try {
   await page.locator("#headline").getByText("Everyone is back on the old day.").waitFor();
   assert.match(await page.locator("#lede").innerText(), /Going back cost \$25/);
 
-  // Start again, and this time everyone says yes.
-  await page.locator("#main-action").getByRole("button", { name: "Start again" }).click();
+  // Plan the same event again, and this time everyone says yes.
+  await page.locator("#main-action").getByRole("button", { name: "Pick another day" }).click();
   await ask(page);
   await page.getByRole("button", { name: /^Plan the move to/ }).click();
   for (const name of ["Bellwether Marquees", "Bounceworks", "Copper Kettle Kitchen", "Tannery Ward Street Desk", "The Low Tide Five"]) {

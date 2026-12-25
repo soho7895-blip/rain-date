@@ -88,6 +88,33 @@ test("a no at the end strands nobody", () => {
   assert.match(text("#lede"), /Nothing is split across two days. Going back cost \$25/);
 });
 
+test("after a day falls through, the same event is planned again", async () => {
+  const event = store.state.event.name;
+  document.querySelector("#main-action button").click();
+  assert.equal(store.status(), null);
+  assert.equal(store.state.event.name, event);
+  assert.equal(store.unanswered("desk").length, 5, "calendars moved on, so the sites are asked anew");
+  await askAll();
+  const { id } = store.addVendor({ name: "Priya Sound" });
+  store.recordReply({ vendorId: id, freeDays: [day(8), day(14)] });
+  store.chooseDay(day(8));
+  const [first] = store.state.run.order;
+  store.moved(first, answerFrom(first));
+  assert.equal(store.planAgain().ok, false, "someone is still on the new day");
+  store.tookBack(first, desks[first].undo({ moveId: store.state.run.id, bookingRef: store.booking(first).ref }));
+  store.chooseDay(day(8));
+  assert.equal(store.status(), "undone", "a new day waits until the old plan is put away");
+  store.planAgain();
+  await askAll();
+  store.chooseDay(day(8));
+  // Nobody has moved yet, and the vendor on the phone says no.
+  store.moved(id, { ok: false, code: "day_taken", reason: "Can't after all" });
+  assert.match(text("#lede"), /nothing changed/);
+  assert.equal(store.planAgain().ok, true);
+  await askAll();
+  assert.equal(store.comparison().best, day(14), "the refused day is off the board");
+});
+
 test("a full move ends with a notice that states only the facts", async () => {
   store.reset();
   await askAll();
@@ -97,6 +124,7 @@ test("a full move ends with a notice that states only the facts", async () => {
   assert.match(text("#headline"), /^Moved to Sunday/);
   assert.equal($("#notice").hidden, false);
   assert.match($("#notice-text").value, /we have moved from Saturday .* to Sunday/);
+  assert.equal(store.startOwnEvent({ name: "Fete", date: day(20) }).ok, true, "a finished move does not block the next event");
 });
 
 test("a vendor on the phone works like any other", async () => {

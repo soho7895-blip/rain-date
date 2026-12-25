@@ -152,6 +152,11 @@ export class EventStore extends EventTarget {
     };
   }
 
+  /** True when a move has come to an end: everyone moved, or everyone went back. */
+  settled() {
+    return ["done", "undone"].includes(this.status());
+  }
+
   // ---- Settings ----
 
   locked() {
@@ -206,7 +211,7 @@ export class EventStore extends EventTarget {
 
   /** Replace the example with the visitor's own event. */
   startOwnEvent({ name, date }) {
-    const locked = this.locked();
+    const locked = this.settled() ? null : this.locked();
     if (locked) return locked;
     if (!clean(name, 80)) return refuse("Give the event a name.");
     if (!isDate(date) || date <= this.today()) return refuse("Pick a day after today.");
@@ -314,6 +319,35 @@ export class EventStore extends EventTarget {
     const locked = this.locked();
     if (locked) return locked;
     this.set({ chosen: null, run: null });
+    return { ok: true };
+  }
+
+  /** True when a day fell through and no booking is left on it. */
+  fellThrough() {
+    const status = this.status();
+    return status === "undone" || (status === "stopped" && !this.takeBackOrder().length);
+  }
+
+  /**
+   * After everyone went back, plan again for the same event. Vendors' sites are asked anew,
+   * because their calendars moved on. A vendor on the phone keeps the answer they gave, but
+   * loses the day they refused.
+   */
+  planAgain() {
+    const { run, chosen, event } = this.state;
+    if (!this.fellThrough()) return refuse("Take everyone back to the old day first.");
+    this.set({
+      chosen: null, run: null, notice: "",
+      event: {
+        ...event,
+        bookings: event.bookings.map(booking => {
+          if (booking.kind === "desk") return { ...booking, answer: null };
+          if (run.steps[booking.id]?.status !== "refused") return booking;
+          const days = booking.answer.days.map(day => (day.date === chosen ? { date: day.date, free: false, reason: "Said no" } : day));
+          return { ...booking, answer: { ...booking.answer, days } };
+        }),
+      },
+    });
     return { ok: true };
   }
 
