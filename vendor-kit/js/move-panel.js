@@ -52,7 +52,7 @@ export function showPanel({ desk, kind, request, box, from = "" }) {
       h("div", { class: "row" },
         h("button", { class: "primary", onclick: confirm }, undo ? "Go back" : check.already ? "Show my receipt" : `Move to ${longDate(to)}`),
         h("button", { onclick: close }, "Leave it")),
-      !undo && !check.already ? h("p", { class: "rehearse" }, "Rehearsal, because this vendor is made up: ", h("button", { class: "link", onclick: sayNo }, "say no, as if the day was just taken")) : null,
+      desk.config.example && !undo && !check.already ? h("p", { class: "rehearse" }, "Rehearsal, because this vendor is made up: ", h("button", { class: "link", onclick: sayNo }, "say no, as if the day was just taken")) : null,
     ].filter(Boolean));
     box.querySelector("h1").focus();
     // Closing the window is an answer too, so the planner never has to guess.

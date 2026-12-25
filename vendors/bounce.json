@@ -1,5 +1,6 @@
 {
   "id": "bounce",
+  "example": true,
   "network": "bounceworks",
   "name": "Bounceworks",
   "trade": "Bouncy castles",

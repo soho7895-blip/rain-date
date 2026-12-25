@@ -17,7 +17,7 @@ tts = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.Offl
     num_threads=4)))
 total, lengths = 0, {}
 for line in json.loads(Path(__file__).with_name("script.json").read_text()):
-    audio = tts.generate(line["say"], sid=int(sys.argv[3]) if len(sys.argv) > 3 else 9, speed=1.04)
+    audio = tts.generate(line["say"], sid=int(sys.argv[3]) if len(sys.argv) > 3 else 9, speed=1.1)
     samples = np.array(audio.samples)
     samples = samples / max(0.01, np.abs(samples).max()) * 0.85
     with wave.open(str(out / f"{line['id']}.wav"), "wb") as file:

@@ -1,5 +1,6 @@
 {
   "id": "permit",
+  "example": true,
   "network": "tannery_ward_permits",
   "name": "Tannery Ward Street Desk",
   "trade": "Road closure permits",

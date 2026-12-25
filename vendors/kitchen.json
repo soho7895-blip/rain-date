@@ -1,5 +1,6 @@
 {
   "id": "kitchen",
+  "example": true,
   "network": "copper_kettle_kitchen",
   "name": "Copper Kettle Kitchen",
   "trade": "Food truck",

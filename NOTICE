@@ -1,0 +1,12 @@
+Rain Date
+Copyright 2026 KWANGMUN KO
+
+vendor/agentify-website/ is copied unchanged from
+https://github.com/cognizant-ai-labs/agentic-web (Apache-2.0, Cognizant AI Lab).
+The commit is in vendor/agentify-website/COMMIT.
+
+shared/assistant.js is based on templates/site.js from the same folder and was rewritten.
+
+site/fonts/ holds Archivo, under the SIL Open Font License 1.1 in the same folder.
+
+video/voice/ was spoken by the open Kokoro v0.19 voice model (Apache-2.0).

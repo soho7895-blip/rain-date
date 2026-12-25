@@ -1,6 +1,7 @@
 // Builds dist/: the planner at its root and one site per vendor under desks/.
 //
 //   node tools/build.mjs [--base https://example.org/rain-date/] [--desks desks.json]
+//   node tools/build.mjs --only my-shop.json     one vendor's site, at the root of dist/
 //
 // --base is where the planner will be served. Vendor sites go under it unless --desks
 // names a JSON file of {"marquee": "https://marquee.example/", ...} for other origins.
@@ -54,8 +55,7 @@ function buildNetwork(out, network) {
 
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
 
-async function buildDesk(config) {
-  const out = path.join(DIST, "desks", config.id);
+async function buildDesk(config, out) {
   const values = {
     ID: config.id, NAME: config.name, NETWORK: config.network, TRADE: config.trade, TRADE_LOWER: config.trade[0].toLowerCase() + config.trade.slice(1),
     ABOUT: config.about, PHONE: config.phone, EMAIL: config.email, COLOR: config.color, REF: config.bookings[0].ref, PLANNER: BASE, REPO,
@@ -66,7 +66,11 @@ async function buildDesk(config) {
   await cp(path.join(ROOT, "vendor-kit/js"), path.join(out, "js"), { recursive: true });
   await cp(path.join(ROOT, "vendor-kit/bridge"), path.join(out, "bridge"), { recursive: true });
   for (const file of ["site.js", "site-actions.js", "styles.css"]) await cp(path.join(ROOT, "vendor-kit", file), path.join(out, file));
-  await writeFile(path.join(out, "index.html"), fill(await read("vendor-kit/index.html"), values, escape));
+  const footer = config.example
+    ? `${escape(config.name)} is a made-up vendor in the <a href="${escape(BASE)}">Rain Date</a> example. This site runs on its own files and rules, from one settings file: <a href="${REPO}/blob/main/vendors/${escape(config.id)}.json">${escape(config.id)}.json</a>.`
+    : `Planners such as <a href="${escape(BASE)}">Rain Date</a> can ask this site which days are free.`;
+  const page = (await read("vendor-kit/index.html")).replace("{{FOOTER}}", () => footer);
+  await writeFile(path.join(out, "index.html"), fill(page, values, escape));
   await writeFile(path.join(out, "favicon.svg"), fill(await read("vendor-kit/favicon.svg"), values, escape));
   await writeFile(path.join(out, "js/config.js"), `// Written by tools/build.mjs from vendors/${config.id}.json.\nexport const CONFIG = ${JSON.stringify(config, null, 2)};\n\n// The planners whose pages may open this vendor's move window.\nexport const PLANNERS = ${JSON.stringify(config.planners || [new URL(BASE).origin])};\n`);
   await writeFile(path.join(out, `${config.network}.hocon`), fill(await read("vendor-kit/network.hocon"), values));
@@ -110,10 +114,17 @@ async function buildPlanner(configs) {
 
 await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST, { recursive: true });
-const files = (await readdir(path.join(ROOT, "vendors"))).filter(file => file.endsWith(".json"));
-const configs = await Promise.all(files.map(async file => JSON.parse(await read(`vendors/${file}`))));
-configs.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
-await buildPlanner(configs);
-for (const config of configs) await buildDesk(config);
+const only = option("--only");
+if (only) {
+  const config = JSON.parse(await readFile(only, "utf8"));
+  await buildDesk(config, DIST);
+  console.log(`Built ${config.name}'s own site in dist/. Trusted planners: ${(config.planners || [new URL(BASE).origin]).join(", ")}`);
+} else {
+  const files = (await readdir(path.join(ROOT, "vendors"))).filter(file => file.endsWith(".json"));
+  const configs = await Promise.all(files.map(async file => JSON.parse(await read(`vendors/${file}`))));
+  configs.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  await buildPlanner(configs);
+  for (const config of configs) await buildDesk(config, path.join(DIST, "desks", config.id));
+  console.log(`Built the planner and ${configs.length} vendor sites for ${BASE}`);
+}
 await writeFile(path.join(DIST, ".nojekyll"), "");
-console.log(`Built the planner and ${configs.length} vendor sites for ${BASE}`);

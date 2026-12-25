@@ -1,0 +1,80 @@
+name: Model run and demo video
+
+# Runs an open model on the runner, so no key or paid service is involved.
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        type: choice
+        options: [both, model, video]
+        default: both
+      model:
+        description: An Ollama model that can call tools
+        default: qwen3:8b
+      site:
+        description: The site to film
+        default: https://soho7895-blip.github.io/rain-date/
+
+permissions:
+  contents: read
+
+env:
+  MODEL: ${{ inputs.model }}
+  OLLAMA_CONTEXT_LENGTH: 16384
+  OLLAMA_ORIGINS: https://soho7895-blip.github.io,http://127.0.0.1:8080
+  OLLAMA_KEEP_ALIVE: 60m
+
+jobs:
+  model:
+    if: inputs.job != 'video'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama || true
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+          sleep 4
+          ollama pull "$MODEL"
+      - run: node tests/model.mjs
+      - if: always()
+        run: cat test-results/model.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: model-run, path: test-results }
+
+  video:
+    if: inputs.job != 'model'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y xvfb openbox xdotool ffmpeg fonts-open-sans dmz-cursor-theme
+      - run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama || true
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+          sleep 4
+          ollama pull "$MODEL"
+      - name: Film the site
+        env:
+          DISPLAY: ":99"
+          XCURSOR_THEME: DMZ-White
+          XCURSOR_SIZE: "36"
+        run: |
+          Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp &
+          sleep 1
+          openbox &
+          sleep 1
+          node video/record.mjs "${{ inputs.site }}" video/voice recording
+      - run: node video/edit.mjs recording video/voice recording/rain-date.mp4
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: video, path: recording }

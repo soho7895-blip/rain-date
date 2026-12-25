@@ -1,5 +1,6 @@
 {
   "id": "band",
+  "example": true,
   "network": "low_tide_five",
   "name": "The Low Tide Five",
   "trade": "Brass band",

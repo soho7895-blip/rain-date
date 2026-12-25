@@ -1,5 +1,6 @@
 {
   "id": "marquee",
+  "example": true,
   "network": "bellwether_marquees",
   "name": "Bellwether Marquees",
   "trade": "Tents, tables and trestles",

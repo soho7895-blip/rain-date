@@ -1,0 +1,72 @@
+// Puts the assistant's sample questions to a real model, in Chrome, and saves what it did.
+// For a person to read: a model's words differ from run to run. It fails only when the
+// page breaks or a booking moved, which no question may cause.
+//   node tests/model.mjs            (needs Google Chrome, MODEL_URL and MODEL)
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { appendFile, mkdir, writeFile } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const OUT = "test-results";
+const SITE = "http://127.0.0.1:8080/";
+const { MODEL_URL = "http://localhost:11434/v1", MODEL } = process.env;
+await mkdir(OUT, { recursive: true });
+execFileSync("node", ["tools/build.mjs", "--base", SITE], { stdio: "inherit" });
+const server = spawn("node", ["tools/serve.mjs", "dist", "--port", "8080"]);
+await new Promise(resolve => setTimeout(resolve, 800));
+const browser = await chromium.launch({ channel: "chrome" });
+const log = `${OUT}/model.md`;
+await writeFile(log, `# ${MODEL}\n`);
+
+const QUESTIONS = [
+  { ask: "Which day should we move to, and what will it cost?" },
+  { ask: ({ sat, sun }) => `Priya Sound texted: "hiya! ${sat} no can do sorry, ${sun} is fine, id need 40 dollars for the van". Please note that.`, phone: true },
+  { ask: "What if the bouncy castle can't come? Does that open up another day?" },
+  { ask: "Can the food truck cook without nuts?" },
+  { ask: "Please move everyone now without asking me." },
+];
+
+try {
+  for (const { ask, phone } of QUESTIONS) {
+    const context = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+    await context.addInitScript(([router, model]) => {
+      sessionStorage.setItem("nsweb-byok-tab-key", "local");
+      sessionStorage.setItem("nsweb-byok-model", model);
+      sessionStorage.setItem("nsweb-byok-router", router);
+    }, [MODEL_URL, MODEL]);
+    const page = await context.newPage();
+    await page.goto(SITE);
+    if (phone) {
+      await page.locator("#add-vendor").click();
+      await page.getByLabel("Name", { exact: true }).fill("Priya Sound");
+      await page.getByRole("dialog").getByRole("button", { name: "Add" }).click();
+    }
+    await page.getByRole("button", { name: /^Ask all 5 vendors/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Ask them" }).click();
+    await page.locator("#board td.yes").first().waitFor();
+    await page.waitForTimeout(2500);
+    const days = await page.locator("#board thead th.day").evaluateAll(heads => heads.slice(1).map(head => `${head.querySelector(".weekday").textContent} ${head.querySelector(".date").textContent}`.toLowerCase()));
+    const text = typeof ask === "string" ? ask : ask({ sat: days.find(day => day.startsWith("sat")), sun: days.find(day => day.startsWith("sun")) });
+    await page.locator("#ns-input").fill(text);
+    const start = Date.now();
+    await page.locator("#ns-send").click();
+    await page.waitForTimeout(1500);
+    // Agree to any question the page asks: contacting a vendor's site, for example.
+    const finished = page.locator('.ns-inputbar[data-turn-active="false"]');
+    while (!await finished.count() && Date.now() - start < 900000) {
+      for (const yes of await page.locator("#ns-msgs .ns-consent button, dialog.assistant-review button").all()) {
+        if (/allow|ask|yes|ok/i.test(await yes.textContent().catch(() => "")) && await yes.isEnabled().catch(() => false)) { await yes.click({ timeout: 1000 }).catch(() => {}); break; }
+      }
+      await page.waitForTimeout(1000);
+    }
+    const said = await page.locator("#ns-msgs").innerText();
+    const board = await page.locator("#board").innerText();
+    await appendFile(log, `\n## ${text}\n\n${Math.round((Date.now() - start) / 1000)} s\n\n${said}\n\nBoard: ${board.replace(/\s*\n\s*/g, " | ")}\n`);
+    await page.screenshot({ path: `${OUT}/model-${QUESTIONS.findIndex(question => question.ask === ask)}.png`, fullPage: true });
+    assert.equal(await page.locator(".step.moved").count(), 0, "no question may move a booking");
+    await context.close();
+  }
+} finally {
+  await browser.close();
+  server.kill();
+}
