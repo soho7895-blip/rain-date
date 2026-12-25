@@ -36,6 +36,14 @@ test("on any day of the year the example has exactly the days its story needs", 
   }
 });
 
+test("asked about no day in particular, a desk answers for the next weekends, weekdays named", async () => {
+  const { desk: d } = await desk("band", "2027-01-04");
+  const { days, booking } = d.quote({ bookingRef: "LT-77" });
+  assert.deepEqual(days.map(day => day.day), ["Saturday 9 January", "Sunday 10 January", "Saturday 16 January", "Sunday 17 January", "Saturday 23 January", "Sunday 24 January", "Saturday 30 January", "Sunday 31 January"]);
+  assert.equal(booking.day, "Saturday 9 January");
+  assert.equal(days[0].feeCents, 0, "its own day");
+});
+
 test("a move gives a receipt, happens once per moveId, and can be taken back in time", async () => {
   const { desk: d, later } = await desk("kitchen");
   const to = addDays(demoEventDate("2027-01-04"), 8);

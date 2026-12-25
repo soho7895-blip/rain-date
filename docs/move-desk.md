@@ -20,10 +20,10 @@ Dates are `YYYY-MM-DD` in the desk's local calendar. Money is in whole cents.
 {
   "ok": true,
   "vendor": "The Low Tide Five",
-  "booking": { "ref": "LT-77", "what": "Two sets, 2 pm and 4 pm", "date": "2027-01-02", "price": "$450" },
+  "booking": { "ref": "LT-77", "what": "Two sets, 2 pm and 4 pm", "date": "2027-01-02", "day": "Saturday 2 January", "price": "$450" },
   "days": [
-    { "date": "2027-01-09", "free": false, "reason": "Playing at a wedding" },
-    { "date": "2027-01-10", "free": true, "feeCents": 0 }
+    { "date": "2027-01-09", "day": "Saturday 9 January", "free": false, "reason": "Playing at a wedding" },
+    { "date": "2027-01-10", "day": "Sunday 10 January", "free": true, "feeCents": 0 }
   ],
   "moveTerms": "Moving is free.",
   "undo": { "feeCents": 15000, "minutes": 1440, "text": "Going back costs $150 within 24 hours." },
@@ -32,7 +32,8 @@ Dates are `YYYY-MM-DD` in the desk's local calendar. Money is in whole cents.
 }
 ```
 
-- 1 to 31 days a call. It holds nothing and changes nothing.
+- 1 to 31 days a call. It holds nothing and changes nothing. A desk may accept a call without `days` and answer for days of its own choice; ours take the next eight weekend days.
+- `day` is the date in words, so that an assistant never has to work out a weekday. Planners read `date` and may ignore it.
 - `undo.feeCents` is `null` when the desk cannot take a move back. Planners put such a desk last.
 - `undo.minutes` is how long going back stays possible.
 - `limits` may hold weather limits in the same shape as in `vendors/bounce.json`.

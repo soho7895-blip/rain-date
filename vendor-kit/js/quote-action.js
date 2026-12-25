@@ -17,10 +17,10 @@ export const quoteAction = (desk, sharing = {}) => ({
   inputSchema: {
     type: "object",
     additionalProperties: false,
-    required: ["bookingRef", "days"],
+    required: ["bookingRef"],
     properties: {
       bookingRef: { type: "string", minLength: 1, maxLength: 40, description: "The booking number." },
-      days: { type: "array", minItems: 1, maxItems: 31, items: { type: "string", format: "date" }, description: "Days to check, YYYY-MM-DD." },
+      days: { type: "array", minItems: 1, maxItems: 31, items: { type: "string", format: "date" }, description: "Days to check, YYYY-MM-DD. Leave out to check the next eight weekend days." },
     },
   },
   execute: args => desk.quote(args),
