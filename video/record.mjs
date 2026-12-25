@@ -229,8 +229,9 @@ try {
   await part("done", async () => {
     await faster(1.8, async () => {
       await press(button("Ask again"));
-      await answer("The Low Tide Five", /^Move to/, 0.3);
+      const popup = await answer("The Low Tide Five", /^Move to/, 0.3);
       await confirmed("The Low Tide Five");
+      if (!popup.isClosed()) await popup.waitForEvent("close");
     });
     await scrollTo(page.locator("header.top"), 0, 0.5);
     await point(page.locator("#headline"), { share: 0.4, seconds: 0.4 });
