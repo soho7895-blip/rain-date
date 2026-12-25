@@ -33,11 +33,12 @@ jobs:
         with:
           repository: cognizant-ai-labs/agentic-web
           path: agentic-web
-      - name: The challenge's own Stage 1 check, on this build
+      - name: A judge's visit on a laptop and a phone, and the challenge's Stage 1 check, on this build
         run: |
           npm run build:local
           node tools/serve.mjs dist --port 8080 &
           sleep 1
+          node tests/live.mjs http://127.0.0.1:8080/
           cd agentic-web
           for page in "" desks/band/; do
             node conformance/check_site.mjs "http://127.0.0.1:8080/$page" --local-site | tee -a ../test-results/conformance.txt

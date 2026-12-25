@@ -44,7 +44,8 @@ h1 { font-size: clamp(42px, 8.2vw, 104px); font-weight: 820; font-stretch: 116%;
 .say:empty { min-height: 0; margin: 0; }
 
 /* The board */
-.scroll { overflow-x: auto; margin-inline: -8px; padding: 0 8px 12px; }
+/* The words for screen readers inside must scroll with it, or the page grows as wide as the table. */
+.scroll { position: relative; overflow-x: auto; margin-inline: -8px; padding: 0 8px 12px; }
 table { border-collapse: separate; border-spacing: 5px 0; min-width: calc(230px + var(--days, 8) * 104px); width: 100%; table-layout: fixed; }
 caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .corner, tbody th, tfoot th { width: 230px; }

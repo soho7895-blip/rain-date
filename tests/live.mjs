@@ -1,5 +1,6 @@
 // A visit to the published site, the way a judge would make it: the real vendors' pages,
 // the real forecast service, a phone. Changes nothing for anyone else.
+// The workflow runs it on each build before publishing too.
 //   node tests/live.mjs [https://soho7895-blip.github.io/rain-date/]      (needs Google Chrome)
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
@@ -30,19 +31,32 @@ async function visit(name, options, timezoneId) {
 async function tour(name, page, timezoneId) {
   const problems = [];
   page.on("pageerror", error => problems.push(error.message));
-  await page.goto(SITE);
+  const fits = () => page.evaluate(() => {
+    const { clientWidth, scrollWidth } = document.documentElement;
+    if (scrollWidth > clientWidth) throw new Error(`${location.pathname} is ${scrollWidth} wide on a screen of ${clientWidth}`);
+  });
+  for (const path of ["make/", "desks/permit/", "desks/marquee/", "desks/kitchen/", "desks/band/", "desks/bounce/", ""]) {
+    await page.goto(SITE + path);
+    await fits();
+  }
   await page.getByRole("button", { name: /^Ask all 5 vendors/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Ask them" }).click();
   await page.getByRole("button", { name: /^Plan the move to/ }).click();
+  await fits();
   for (const vendor of ["Bellwether Marquees", "Bounceworks", "Copper Kettle Kitchen", "Tannery Ward Street Desk", "The Low Tide Five"]) {
     const [popup] = await Promise.all([page.waitForEvent("popup"), page.getByRole("button", { name: `Open ${vendor}` }).click()]);
     await popup.getByRole("button", { name: /^Move to/ }).click();
     await page.locator(".step", { hasText: vendor }).getByText(/Confirmed, receipt/).waitFor();
   }
   await page.locator("#headline").getByText(/^Moved to /).waitFor();
+  await fits();
   await page.screenshot({ path: `${OUT}/live-${name}-moved.png`, fullPage: true });
 
-  // The real forecast, from Open-Meteo.
+  // The real forecast, from Open-Meteo. A build on this computer is checked without it.
+  if (SITE.startsWith("http:")) {
+    assert.deepEqual(problems, []);
+    return console.log(`${name}: moved all five`);
+  }
   await page.reload();
   await page.locator("#start-again").click();
   await page.locator('[data-key="live"]').click();
@@ -52,6 +66,7 @@ async function tour(name, page, timezoneId) {
   await dialog.getByRole("radio").first().check();
   await dialog.getByRole("button", { name: "Use this place" }).click();
   await page.locator("#forecast-source").getByText(/^Forecast for Leeds/).waitFor();
+  await fits();
   const chances = await page.locator("#board thead .chance").allInnerTexts();
   assert.ok(chances.some(text => /\d+%/.test(text)), `real chances of rain on the board, not ${chances}`);
   await page.screenshot({ path: `${OUT}/live-${name}-forecast.png`, fullPage: true });
