@@ -79,6 +79,7 @@ npm install
 npm start              # builds dist/ and serves http://127.0.0.1:8080/
 npm test               # rules, order, manifests, pages in jsdom
 npm run test:days      # the same rules on each of the next 28 days
+node tests/live.mjs    # a visit to the published site, laptop and phone (BROWSERS=webkit,firefox for Safari and Firefox)
 node tests/browser.mjs # the whole flow in Google Chrome, vendors on another origin
 ```
 
