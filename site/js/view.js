@@ -143,6 +143,17 @@ export class View {
       h("thead", {}, head), h("tbody", {}, rows), h("tfoot", {}, foot),
     );
     this.drawControls(locked);
+    this.showDay(chosen || best);
+  }
+
+  /** On a narrow screen, bring a newly found or chosen day into view, beside the names. */
+  showDay(date) {
+    if (date === this.shownDay) return;
+    this.shownDay = date;
+    const head = date && $("#board .day.chosen, #board .day.best");
+    if (!head) return;
+    const names = $("#board .corner").offsetWidth;
+    $(".scroll").scrollTo?.({ left: head.offsetLeft - names - 14, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
 
   /** A day's column head, with its rain drawn from the forecast. */
