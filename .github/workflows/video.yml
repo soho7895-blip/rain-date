@@ -16,7 +16,7 @@ permissions:
 
 env:
   MODEL: ${{ inputs.model }}
-  STRETCH: 8
+  STRETCH: 30
   OLLAMA_CONTEXT_LENGTH: 16384
   OLLAMA_NUM_PARALLEL: 2
   OLLAMA_ORIGINS: https://soho7895-blip.github.io,http://127.0.0.1:8080
@@ -38,7 +38,8 @@ jobs:
           sudo systemctl stop ollama || true
           nohup ollama serve > /tmp/ollama.log 2>&1 &
           sleep 4
-          ollama pull "$MODEL"
+          ollama pull "$MODEL" 2>&1 | tail -1
+          ollama run "$MODEL" "Say hi." | tail -1
       - name: Film the site
         env:
           DISPLAY: ":99"
