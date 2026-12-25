@@ -83,17 +83,20 @@ async function tour(name, page, timezoneId) {
   const dialog = page.getByRole("dialog");
   await dialog.getByPlaceholder("Town or city").fill("Leeds");
   await dialog.getByRole("button", { name: "Search" }).click();
-  // The weather service leaves some calls from GitHub's machines unanswered. Then the page says so.
-  const silent = dialog.getByText("The place search did not answer. Try again in a moment.");
-  const place = dialog.getByRole("radio").first();
-  await place.or(silent).waitFor({ timeout: 25000 });
-  if (await silent.isVisible()) {
+  // The weather service leaves some calls from GitHub's machines unanswered. Then the page
+  // must say so, and stay usable.
+  const answered = async (wanted, excuse) => {
+    await wanted.or(excuse).first().waitFor({ timeout: 25000 });
+    if (await wanted.isVisible()) return true;
     assert.deepEqual(problems, []);
-    return console.log(`${name}, ${timezoneId}: made a site, moved all five, and said that the weather service did not answer`);
-  }
+    console.log(`${name}, ${timezoneId}: made a site, moved all five, and said that the weather service did not answer`);
+    return false;
+  };
+  const place = dialog.getByRole("radio").first();
+  if (!await answered(place, dialog.getByText("The place search did not answer. Try again in a moment."))) return;
   await place.check();
   await dialog.getByRole("button", { name: "Use this place" }).click();
-  await page.locator("#forecast-source").getByText(/^Forecast for Leeds/).waitFor({ timeout: 25000 });
+  if (!await answered(page.locator("#forecast-source").getByText(/^Forecast for Leeds/), page.getByText("The weather service did not answer. The board keeps the forecast it had."))) return;
   await fits();
   const chances = await page.locator("#board thead .chance").allInnerTexts();
   assert.ok(chances.some(text => /\d+%/.test(text)), `real chances of rain on the board, not ${chances}`);
