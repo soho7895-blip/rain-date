@@ -16,7 +16,7 @@ on:
         default: https://soho7895-blip.github.io/rain-date/
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   MODEL: ${{ inputs.model }}
@@ -43,9 +43,9 @@ jobs:
       - run: node tests/model.mjs
       - if: always()
         run: cat test-results/model.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with: { name: model-run, path: test-results }
+      - if: always()
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+        run: bash tools/keep.sh test-results model
 
   video:
     if: inputs.job != 'model'
@@ -75,6 +75,6 @@ jobs:
           sleep 1
           node video/record.mjs "${{ inputs.site }}" video/voice recording
       - run: node video/edit.mjs recording video/voice recording/rain-date.mp4
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with: { name: video, path: recording }
+      - if: always()
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+        run: bash tools/keep.sh recording video

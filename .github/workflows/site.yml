@@ -11,6 +11,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -40,11 +42,10 @@ jobs:
           sed '/"example"/d' vendors/bounce.json > my-shop.json
           node tools/build.mjs --only my-shop.json --base http://127.0.0.1:8080/
           cd agentic-web && node conformance/check_site.mjs http://127.0.0.1:8080/ --local-site | tee /dev/stderr | grep -q "^Result: PASS"
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: test-results
-          path: test-results
+      - name: Keep the pictures on the media branch
+        if: always() && github.ref == 'refs/heads/main'
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+        run: bash tools/keep.sh test-results screenshots
 
   publish:
     needs: test

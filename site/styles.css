@@ -79,7 +79,7 @@ tbody th .link { display: block; font-size: 14px; margin-top: 4px; }
 .cell.no { background: #eef1f2; color: #4c5f6a; }
 .cell.no b { color: var(--no); }
 .cell.spare { background: repeating-linear-gradient(135deg, #eef1f2 0 6px, var(--paper) 6px 12px); }
-.cell.waiting { color: #6d808b; font-size: 20px; font-weight: 600; }
+.cell.waiting { color: var(--soft); font-size: 20px; font-weight: 600; }
 .cell.picked { background: #fff3c9; }
 .cell.now { background: #d0dbe1; color: #43555f; }
 tfoot .cell { border-radius: 0 0 13px 13px; padding: 13px 10px 14px; border-top: 2px solid var(--cloud); }
