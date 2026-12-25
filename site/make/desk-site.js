@@ -8,8 +8,8 @@ export const deskValues = (config, { base, repo }) => ({
   INITIALS: config.name.replace(/^The /, "").split(" ").map(word => word[0]).slice(0, 2).join(""),
 });
 
-/** js/config.js: the settings as a module. */
-export const configModule = (config, planners) => `// Written by tools/build.mjs from vendors/${config.id}.json.\nexport const CONFIG = ${JSON.stringify(config, null, 2)};\n\n// The planners whose pages may open this vendor's move window.\nexport const PLANNERS = ${JSON.stringify(planners)};\n`;
+/** js/config.js: the settings as a module. :param base: The address of the planner's page. */
+export const configModule = (config, planners, base) => `// Written by tools/build.mjs from vendors/${config.id}.json.\nexport const CONFIG = ${JSON.stringify(config, null, 2)};\n\n// The planners whose pages may open this vendor's move window.\nexport const PLANNERS = ${JSON.stringify(planners)};\n\n// Where "plan a new day for everyone" on this site leads.\nexport const PLANNER_PAGE = ${JSON.stringify(base)};\n`;
 
 /** What stands for a value in a template site. Letters only, so every file format takes it. */
 export const token = name => (name === "NETWORK" ? "qqnetworkqq" : `qq${name}qq`);

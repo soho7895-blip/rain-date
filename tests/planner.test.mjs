@@ -5,7 +5,7 @@ import test from "node:test";
 import { openPage, ScriptedModel } from "./helpers.mjs";
 
 await openPage("");
-const { App } = await import("../dist/js/app.js");
+const { App, givenVendor } = await import("../dist/js/app.js");
 const { registerActions } = await import("../dist/site-actions.js");
 const { DIALOGS } = await import("../dist/site.js");
 const { review } = await import("../dist/js/assistant.js");
@@ -185,6 +185,24 @@ test("new days need new answers", async () => {
   assert.equal(result.needToAskAgain.length, 5);
   await askAll();
   assert.equal(store.unanswered("desk").length, 0);
+});
+
+test("a link from a vendor's own page fills in a form and nothing more", async () => {
+  const link = change => `#add?${new URLSearchParams({ vendor: "Juniper Sound", what: "Stage", ref: "JS-101", day: "2027-05-08", url: "https://juniper.example/juniper_sound", ...change })}`;
+  assert.deepEqual(givenVendor(link()), { vendor: "Juniper Sound", what: "Stage", ref: "JS-101", day: "2027-05-08", url: "https://juniper.example/juniper_sound" });
+  assert.equal(givenVendor("#board"), null);
+  for (const url of ["http://juniper.example/x", "javascript:alert(1)", "https://user:pass@juniper.example/x", "https://juniper.example/", ""]) assert.equal(givenVendor(link({ url })), null, url);
+  assert.equal(givenVendor(link({ ref: " " })), null);
+  assert.equal(givenVendor(link({ day: "soon" })).day, "");
+  store.reset();
+  const before = JSON.stringify(store.state.event);
+  const arrived = App.page.arrive({ ...givenVendor(link()), vendor: "<b>Juniper</b>", day: addDays(store.today(), 9) });
+  const box = $("dialog");
+  assert.match(box.textContent, /Plan a new day with <b>Juniper<\/b>\?/);
+  assert.match(box.textContent, /from juniper\.example\/\. Add everyone/);
+  box.querySelector(".plain").click();
+  await arrived;
+  assert.equal(JSON.stringify(store.state.event), before, "Not now changes nothing");
 });
 
 test("your own event starts empty and explains itself", () => {

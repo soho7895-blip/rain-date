@@ -145,6 +145,31 @@ try {
   assert.equal(made.suggestedFilename(), "juniper-sound.zip");
   await made.saveAs(`${OUT}/made/juniper-sound.zip`);
   await maker.getByText("Your site is in your downloads").waitFor();
+  // The business puts its site online. Its customer goes from there to the planner, which
+  // asks the new site for its days and moves the booking in that site's own window.
+  execFileSync("unzip", ["-qo", `${OUT}/made/juniper-sound.zip`, "-d", `${OUT}/made/site`]);
+  servers.push(spawn("node", ["tools/serve.mjs", `${OUT}/made/site`, "--port", "8082"]));
+  await new Promise(resolve => setTimeout(resolve, 800));
+  const customer = await open();
+  await customer.goto("http://localhost:8082/");
+  await customer.getByLabel("Booking number").fill("JS-101");
+  await customer.getByRole("button", { name: "Find it" }).click();
+  await shot(customer, "made-site", { fullPage: true });
+  await checkAccess(customer, "made site");
+  await customer.getByRole("link", { name: "Find a new day that works for everyone" }).click();
+  await customer.getByRole("heading", { name: "Plan a new day with Juniper Sound?" }).waitFor();
+  assert.equal(new URL(customer.url()).hash, "", "a reload does not ask again");
+  await checkAccess(customer, "arrive");
+  await shot(customer, "arrive");
+  await customer.getByLabel("What is your event called?").fill("Mill Lane fete");
+  await customer.getByRole("button", { name: "Start" }).click();
+  await customer.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+  await customer.getByRole("button", { name: /^Ask Juniper Sound/ }).click();
+  await customer.getByRole("dialog").getByRole("button", { name: "Ask them" }).click();
+  await customer.getByRole("button", { name: /^Plan the move to/ }).click({ timeout: 20000 });
+  await inWindow(customer, customer.getByRole("button", { name: "Open Juniper Sound" }), win => win.getByRole("button", { name: /^Move to/ }).click());
+  await step(customer, "Juniper Sound").getByText(/Confirmed, receipt JS-/).waitFor();
+  await shot(customer, "made-moved", { fullPage: true });
   await maker.setViewportSize({ width: 390, height: 844 });
   await shot(maker, "make-phone", { fullPage: true });
 

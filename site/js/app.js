@@ -1,6 +1,6 @@
 // Starts the page: the store, the view, and everything that talks to someone else.
 import { calendarFile } from "./calendar.js";
-import { askInWindow, findDesk, readFrom } from "./all-or-none/desk-client.js";
+import { askInWindow, findDesk, parseNetworkUrl, readFrom } from "./all-or-none/desk-client.js";
 import { addDays, isDate, longDate, shortDate } from "./dates.js";
 import { DEMO_DESKS } from "./desks.js";
 import { h } from "./dom.js";
@@ -159,11 +159,12 @@ export class App {
     if (yes) await this.placeDialog();
   }
 
-  async vendorDialog() {
-    const name = h("input", { required: true, maxLength: 60, autocomplete: "off" });
-    const what = h("input", { maxLength: 80, autocomplete: "off", placeholder: "PA system and a sound engineer" });
-    const url = h("input", { type: "url", placeholder: "https://", autocomplete: "off" });
-    const ref = h("input", { maxLength: 40, autocomplete: "off" });
+  /** :param given: What a vendor's own page already filled in. The visitor can change it. */
+  async vendorDialog(given = {}) {
+    const name = h("input", { required: true, maxLength: 60, autocomplete: "off", value: given.vendor });
+    const what = h("input", { maxLength: 80, autocomplete: "off", placeholder: "PA system and a sound engineer", value: given.what });
+    const url = h("input", { type: "url", placeholder: "https://", autocomplete: "off", value: given.url });
+    const ref = h("input", { maxLength: 40, autocomplete: "off", value: given.ref });
     await this.dialog("Add a vendor", [
       h("label", {}, "Name", name),
       h("label", {}, "What did you book?", what),
@@ -171,6 +172,30 @@ export class App {
       h("label", {}, "Address of their agent site, if they have one", url),
       h("p", { class: "fine" }, "With an address, this page can ask them itself. Without one, it writes the message for you to send."),
     ], "Add", "Cancel", () => this.store.addVendor({ name: name.value, what: what.value, ref: ref.value, url: url.value.trim() }));
+  }
+
+  /**
+   * Someone followed "Find a new day that works for everyone" on a vendor's own page. Start
+   * their event with that vendor, or add the vendor to the event they already have.
+   * Nothing is saved, and the vendor's site is not contacted, until they agree.
+   */
+  async arrive(given) {
+    const { event } = this.store.state;
+    if (!event.example) {
+      if (!event.bookings.some(booking => booking.url === given.url && booking.ref === given.ref)) await this.vendorDialog(given);
+      return;
+    }
+    const name = h("input", { required: true, maxLength: 80, autocomplete: "off" });
+    const date = h("input", { type: "date", required: true, min: addDays(this.store.today(), 1), value: given.day });
+    const yes = await this.dialog(`Plan a new day with ${given.vendor}?`, [
+      h("p", {}, `This starts your own event with ${given.vendor}, booking ${given.ref}, from ${hostOf(given.url)}. Add everyone else you booked next. It stays in this browser.`),
+      h("label", {}, "What is your event called?", name),
+      h("label", {}, "Which day is it on now?", date),
+    ], "Start", "Not now", () => {
+      const started = this.store.startOwnEvent({ name: name.value, date: date.value });
+      return started.ok ? this.store.addVendor({ name: given.vendor, what: given.what, ref: given.ref, url: given.url }) : started;
+    });
+    if (yes) await this.placeDialog();
   }
 
   /** The message to send a vendor, and a form for what they said. */
@@ -277,6 +302,28 @@ export class App {
   }
 }
 
+/**
+ * What a vendor's page put after the #, or null when there is none or it does not add up.
+ * Anyone can write such a link, so it only ever fills in a form.
+ */
+export function givenVendor(hash) {
+  if (!hash.startsWith("#add?")) return null;
+  const read = new URLSearchParams(hash.slice(5));
+  const get = (key, max) => (read.get(key) || "").replace(/\s+/g, " ").trim().slice(0, max);
+  const given = { vendor: get("vendor", 60), what: get("what", 80), ref: get("ref", 40), day: get("day", 10), url: get("url", 300) };
+  if (!given.vendor || !given.ref) return null;
+  try { parseNetworkUrl(given.url); } catch { return null; }
+  if (!isDate(given.day)) given.day = "";
+  return given;
+}
+
 let storage = null;
 try { storage = window.localStorage; } catch { /* blocked: keep everything in this tab */ }
 App.page = new App(new EventStore({ desks: DEMO_DESKS, storage }));
+
+const arriving = givenVendor(window.location.hash);
+if (arriving) {
+  // Once: a reload must not ask again.
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  App.page.arrive(arriving);
+}

@@ -137,13 +137,13 @@ The code is open source under the Apache License 2.0.
 export async function siteFiles(config, get, here = import.meta.url) {
   const text = value => new TextEncoder().encode(value);
   const template = JSON.parse(new TextDecoder().decode(await get(new URL("template.json", here).href)));
-  const planner = new URL("../", here).href;
+  const { planner } = template;
   const values = deskValues(config, { base: planner, repo: "" });
   const own = template.files.map(file => fillFile(file, values)).map(file => ({ path: file.path, bytes: text(file.text) }));
   const shared = await Promise.all(template.shared.map(async path => ({ path, bytes: await get(new URL(template.from + path, here).href) })));
   return [
     ...own, ...shared,
-    { path: "js/config.js", bytes: text(configModule(config, template.planners)) },
+    { path: "js/config.js", bytes: text(configModule(config, template.planners, template.planner)) },
     { path: "settings.json", bytes: text(`${JSON.stringify(config, null, 2)}\n`) },
     { path: "README.txt", bytes: text(readme(config, planner)) },
   ].sort((a, b) => (a.path < b.path ? -1 : 1));

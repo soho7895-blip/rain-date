@@ -70,7 +70,7 @@ async function buildDesk(config, out, values = deskValues(config, { base: BASE, 
   const page = (await read("vendor-kit/index.html")).replace("{{FOOTER}}", () => footer);
   await writeFile(path.join(out, "index.html"), fill(page, values, escape));
   await writeFile(path.join(out, "favicon.svg"), fill(await read("vendor-kit/favicon.svg"), values, escape));
-  await writeFile(path.join(out, "js/config.js"), configModule(config, config.planners || [new URL(BASE).origin]));
+  await writeFile(path.join(out, "js/config.js"), configModule(config, config.planners || [new URL(BASE).origin], BASE));
   await writeFile(path.join(out, `${config.network}.hocon`), fill(await read("vendor-kit/network.hocon"), values));
   const queries = [...(await readFile(path.join(out, `${config.network}.hocon`), "utf8")).match(/"sample_queries": \[([^\]]*)\]/)[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
   await writeFile(path.join(out, "agent-manifest.json"), json(manifest({
@@ -91,7 +91,7 @@ async function buildTemplate(sample) {
   const names = ["ID", "NAME", "NETWORK", "TRADE", "TRADE_LOWER", "ABOUT", "PHONE", "EMAIL", "COLOR", "REF", "INITIALS"];
   const values = { ...Object.fromEntries(names.map(name => [name, token(name)])), PLANNER: BASE, REPO };
   await buildDesk({ id: values.ID, name: values.NAME, network: values.NETWORK, trade: values.TRADE, color: values.COLOR, bookings: [] }, out, values);
-  const template = { from: `../${path.relative(DIST, sample).split(path.sep).join("/")}/`, planners: [new URL(BASE).origin], shared: [], files: [{ path: ".nojekyll", text: "" }] };
+  const template = { from: `../${path.relative(DIST, sample).split(path.sep).join("/")}/`, planners: [new URL(BASE).origin], planner: BASE, shared: [], files: [{ path: ".nojekyll", text: "" }] };
   const entries = await readdir(out, { recursive: true, withFileTypes: true });
   for (const entry of entries.filter(item => item.isFile())) {
     const full = path.join(entry.parentPath, entry.name);

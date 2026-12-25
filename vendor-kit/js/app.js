@@ -1,5 +1,5 @@
 // The vendor's own page: its terms, and a form to look up a booking and move it.
-import { CONFIG } from "./config.js";
+import { CONFIG, PLANNER_PAGE } from "./config.js";
 import { addDays, longDate, money, shortDate } from "./dates.js";
 import { Desk, ReceiptStore } from "./desk.js";
 import { h } from "./dom.js";
@@ -22,6 +22,15 @@ export class App {
     });
   }
 
+  /**
+   * The planner's page, ready to add this vendor. What follows the # stays in the browser:
+   * no server sees the booking number. The planner asks before it uses any of it.
+   */
+  plannerLink(booking) {
+    const details = new URLSearchParams({ vendor: CONFIG.name, what: booking.what, ref: booking.ref, day: booking.date, url: new URL(CONFIG.network, document.baseURI).href });
+    return `${PLANNER_PAGE}#add?${details}`;
+  }
+
   /** Show a booking and the next three weeks. */
   look(ref) {
     const box = document.querySelector("#booking");
@@ -41,6 +50,8 @@ export class App {
       h("div", { class: "days" }, quote.days.filter(day => day.date !== booking.date).map(day => (day.free
         ? h("button", { onclick: () => this.panel("move", { moveId: PAGE_MOVE, bookingRef: booking.ref, toDate: day.date, expectedFeeCents: day.feeCents }) }, h("b", {}, shortDate(day.date)), day.feeCents ? money(day.feeCents) : "Free")
         : h("span", { class: "taken" }, h("b", {}, shortDate(day.date)), day.reason)))),
+      // The made-up vendors are in the planner's example already.
+      CONFIG.example ? null : h("p", {}, "Did you book others for the same day? ", h("a", { href: this.plannerLink(booking) }, "Find a new day that works for everyone"), "."),
     ].filter(Boolean));
   }
 
