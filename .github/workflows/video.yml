@@ -54,4 +54,4 @@ jobs:
       - run: node video/edit.mjs recording video/voice recording/rain-date.mp4
       - if: always()
         env: { GITHUB_TOKEN: "${{ github.token }}" }
-        run: bash tools/keep.sh recording video
+        run: bash tools/keep.sh recording ${{ job.status == 'success' && 'video' || 'video-failed' }}
