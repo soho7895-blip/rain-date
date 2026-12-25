@@ -246,6 +246,7 @@ export class App {
       own ? h("button", { type: "button", class: "link", onclick: event => { this.store.setForecast(exampleForecast(this.store.today())); event.target.closest("dialog").close("cancel"); } }, "Go back to the example forecast") : null,
     ], "Use this place", "Cancel", () => (picked ? { ok: true } : { ok: false, reason: "Search, then pick a place." }));
     if (!yes) return;
+    this.view.say("Getting the forecast…");
     try {
       this.store.setForecast(await liveForecast(picked), picked);
       this.view.say("");

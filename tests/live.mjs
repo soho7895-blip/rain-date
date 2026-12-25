@@ -37,6 +37,7 @@ async function visit(name, options, timezoneId) {
 async function tour(name, page, timezoneId) {
   const problems = [];
   page.on("pageerror", error => problems.push(error.message));
+  page.on("requestfailed", request => console.log(`${name}: ${new URL(request.url()).host} did not answer: ${request.failure()?.errorText}`));
   const fits = () => page.evaluate(() => {
     const { clientWidth, scrollWidth } = document.documentElement;
     if (scrollWidth > clientWidth) throw new Error(`${location.pathname} is ${scrollWidth} wide on a screen of ${clientWidth}`);
@@ -69,7 +70,7 @@ async function tour(name, page, timezoneId) {
   const dialog = page.getByRole("dialog");
   await dialog.getByPlaceholder("Town or city").fill("Leeds");
   await dialog.getByRole("button", { name: "Search" }).click();
-  await dialog.getByRole("radio").first().check();
+  await dialog.getByRole("radio").first().check({ timeout: 25000 });
   await dialog.getByRole("button", { name: "Use this place" }).click();
   await page.locator("#forecast-source").getByText(/^Forecast for Leeds/).waitFor();
   await fits();

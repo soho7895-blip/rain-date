@@ -20,6 +20,16 @@ export function exampleForecast(today) {
   return { source: "example", place: "Tannery Row", days };
 }
 
+/** Ask the weather service, and once more if it stays silent, so nobody waits for good. */
+async function ask(url, fetcher) {
+  const once = ms => fetcher(url, { signal: AbortSignal.timeout(ms) });
+  try {
+    return await once(6000);
+  } catch {
+    return once(12000).catch(() => { throw new Error("The weather service did not answer."); });
+  }
+}
+
 /** Read the 16-day forecast for a place. The request holds only its rounded coordinates. */
 export async function liveForecast(place, fetcher = fetch) {
   const url = new URL("https://api.open-meteo.com/v1/forecast");
@@ -31,7 +41,7 @@ export async function liveForecast(place, fetcher = fetch) {
     timezone: "auto",
     forecast_days: "16",
   });
-  const response = await fetcher(url);
+  const response = await ask(url, fetcher);
   if (!response.ok) throw new Error(`The forecast service answered ${response.status}.`);
   const { daily } = await response.json();
   const days = {};
@@ -47,7 +57,7 @@ export async function liveForecast(place, fetcher = fetch) {
 export async function findPlaces(text, fetcher = fetch) {
   const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
   url.search = new URLSearchParams({ name: text, count: "5", language: "en", format: "json" });
-  const response = await fetcher(url);
+  const response = await ask(url, fetcher);
   if (!response.ok) throw new Error(`The place search answered ${response.status}.`);
   const { results = [] } = await response.json();
   return results.map(place => ({
