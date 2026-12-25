@@ -234,12 +234,13 @@ test("a pasted reply reaches the board through its own agent", async () => {
   const model = new ScriptedModel([
     { tool: "reply_reader", arguments: { request: "Priya Sound: sunday 2nd wk fine, 40 for van" } },
     { tool: "website_get_reply_form" },
-    { tool: "website_record_reply", arguments: { vendorId: id, freeDays: [day(8)], moveFeeCents: 4000 } },
+    { tool: "website_record_reply", arguments: { vendorId: id, freeDays: [day(8)], moveFee: 40 } },
     { text: "Recorded one Sunday, $40." },
     { text: "Noted." },
   ]);
   await runAgent(context(model, async () => true), network.findFrontMan(), "Priya said...", null, 0);
   assert.equal(store.booking(id).answer.ok, true);
+  assert.equal(store.booking(id).answer.days.find(entry => entry.date === day(8)).feeCents, 4000);
   assert.equal(store.comparison().best, day(8));
   const offered = model.calls[1].tools.map(tool => tool.function.name);
   assert.deepEqual(offered.sort(), ["render_cruse", "website_get_reply_form", "website_record_reply"], "the reader of strangers' text can only record");

@@ -309,7 +309,8 @@ export class EventStore extends EventTarget {
       cancel: { feeCents: cancelFeeCents, text: cancelFeeCents ? `Cancelling costs ${money(cancelFeeCents)}.` : "No fee for cancelling." },
       limits: {},
     });
-    return { ok: true, vendor: booking.name, freeDays: freeDays.map(longDate) };
+    const { moveTerms, undo } = this.booking(booking.id).answer;
+    return { ok: true, vendor: booking.name, freeDays: freeDays.map(longDate), moving: moveTerms, goingBack: undo.text };
   }
 
   /** The message to send a vendor who has no site to ask. */

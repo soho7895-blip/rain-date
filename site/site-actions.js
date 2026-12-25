@@ -6,7 +6,8 @@ import { orderAction } from "./js/order-action.js";
 
 const NONE = { type: "object", properties: {}, additionalProperties: false };
 const store = () => App.page.store;
-const cents = description => ({ type: "integer", minimum: 0, maximum: 10000000, description });
+const dollars = description => ({ type: "number", minimum: 0, maximum: 100000, description });
+const inCents = amount => amount === undefined ? undefined : Math.round(amount * 100);
 
 export function registerActions(actions) {
   actions.register({
@@ -41,12 +42,12 @@ export function registerActions(actions) {
       properties: {
         vendorId: { type: "string", maxLength: 40, description: "Vendor id from get_reply_form." },
         freeDays: { type: "array", maxItems: 25, items: { type: "string", format: "date" }, description: "The compared days they said they can do, YYYY-MM-DD." },
-        moveFeeCents: cents("Their fee to move, in cents. Leave out if they named none."),
-        undoFeeCents: cents("Their fee to go back to the old day, in cents. Leave out unless they said."),
-        cancelFeeCents: cents("Their fee to cancel, in cents. Leave out unless they said."),
+        moveFee: dollars("What they charge to come on the new day, in dollars. Leave out if they named no money."),
+        undoFee: dollars("Only if they said it: their fee to go back to the old day, in dollars."),
+        cancelFee: dollars("Only if they said it: their fee to cancel, in dollars."),
       },
     },
-    execute: args => store().recordReply(args),
+    execute: ({ vendorId, freeDays, moveFee, undoFee, cancelFee }) => store().recordReply({ vendorId, freeDays, moveFeeCents: inCents(moveFee), undoFeeCents: inCents(undoFee), cancelFeeCents: inCents(cancelFee) }),
   });
   actions.register({
     name: "set_needed",
