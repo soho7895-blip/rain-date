@@ -1,0 +1,53 @@
+// A visit to the published site, the way a judge would make it: the real vendors' pages,
+// the real forecast service, a phone. Changes nothing for anyone else.
+//   node tests/live.mjs [https://soho7895-blip.github.io/rain-date/]      (needs Google Chrome)
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { chromium, devices } from "playwright";
+
+const SITE = process.argv[2] || "https://soho7895-blip.github.io/rain-date/";
+const OUT = "test-results";
+await mkdir(OUT, { recursive: true });
+const browser = await chromium.launch({ channel: "chrome" });
+
+async function visit(name, options, timezoneId) {
+  const context = await browser.newContext({ ...options, timezoneId });
+  const page = await context.newPage();
+  const problems = [];
+  page.on("pageerror", error => problems.push(error.message));
+  await page.goto(SITE);
+  await page.getByRole("button", { name: /^Ask all 5 vendors/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Ask them" }).click();
+  await page.getByRole("button", { name: /^Plan the move to/ }).click();
+  for (const vendor of ["Bellwether Marquees", "Bounceworks", "Copper Kettle Kitchen", "Tannery Ward Street Desk", "The Low Tide Five"]) {
+    const [popup] = await Promise.all([page.waitForEvent("popup"), page.getByRole("button", { name: `Open ${vendor}` }).click()]);
+    await popup.getByRole("button", { name: /^Move to/ }).click();
+    await page.locator(".step", { hasText: vendor }).getByText(/Confirmed, receipt/).waitFor();
+  }
+  await page.locator("#headline").getByText(/^Moved to /).waitFor();
+  await page.screenshot({ path: `${OUT}/live-${name}-moved.png`, fullPage: true });
+
+  // The real forecast, from Open-Meteo.
+  await page.reload();
+  await page.locator("#start-again").click();
+  await page.locator('[data-key="live"]').click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByPlaceholder("Town or city").fill("Leeds");
+  await dialog.getByRole("button", { name: "Search" }).click();
+  await dialog.getByRole("radio").first().check();
+  await dialog.getByRole("button", { name: "Use this place" }).click();
+  await page.locator("#forecast-source").getByText(/^Forecast for Leeds/).waitFor();
+  const chances = await page.locator("#board thead .chance").allInnerTexts();
+  assert.ok(chances.some(text => /\d+%/.test(text)), `real chances of rain on the board, not ${chances}`);
+  await page.screenshot({ path: `${OUT}/live-${name}-forecast.png`, fullPage: true });
+  assert.deepEqual(problems, []);
+  console.log(`${name}, ${timezoneId}: moved all five, then read the real forecast: ${chances.join(" ").replace(/\s+/g, " ")}`);
+  await context.close();
+}
+
+try {
+  await visit("laptop", { viewport: { width: 1360, height: 900 } }, "America/Los_Angeles");
+  await visit("phone", devices["Pixel 7"], "Asia/Seoul");
+} finally {
+  await browser.close();
+}
