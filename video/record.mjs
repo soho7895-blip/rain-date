@@ -11,10 +11,13 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
+import { slowClock } from "../tests/slow-clock.mjs";
 
 const [SITE, VOICE, OUT] = process.argv.slice(2);
 const MODEL_URL = process.env.MODEL_URL || "http://localhost:11434/v1";
 const MODEL = process.env.MODEL || "";
+// The page allows 90 seconds a message. STRETCH slows its clock for a model without a graphics card.
+const STRETCH = Number(process.env.STRETCH || 1);
 const SCREEN = { width: 1920, height: 1080, page: 980 };
 const SCALE = 1.25;
 const GAP = 0.35;
@@ -35,6 +38,7 @@ const context = await chromium.launchPersistentContext(await mkdtemp(path.join(t
 });
 // Chrome asks before a public page may reach a model on this computer.
 await context.grantPermissions(["local-network-access"], { origin: new URL(SITE).origin }).catch(() => {});
+await context.addInitScript(slowClock, STRETCH);
 await context.addInitScript(([router, model]) => {
   if (!model) return;
   sessionStorage.setItem("nsweb-byok-tab-key", "local");
@@ -240,6 +244,7 @@ try {
   await part("assistant", async () => {
     await press(input, { seconds: 0.2 });
     await faster(3, () => page.keyboard.type(message, { delay: 45 }));
+    if (!MODEL) return;
     await press(page.locator("#ns-send"), { seconds: 0.4 });
     await faster(3.5, async () => {
       await row("Priya Sound").locator("td.yes").first().waitFor({ state: "attached", timeout: 1500000 });
@@ -250,9 +255,11 @@ try {
     await scrollTo(row("Priya Sound"), 0.55, 0.9);
     await point(row("Priya Sound").locator("td.yes").first(), { seconds: 0.6 });
   });
-  await page.screenshot({ path: path.join(OUT, "assistant-board.png") });
-  await scrollTo(page.locator("#assistant"), 0.04, 0.1);
-  await page.screenshot({ path: path.join(OUT, "assistant-chat.png") });
+  if (MODEL) {
+    await page.screenshot({ path: path.join(OUT, "assistant-board.png") });
+    await scrollTo(page.locator("#assistant"), 0.04, 0.1);
+    await page.screenshot({ path: path.join(OUT, "assistant-chat.png") });
+  }
 
   const desks = [];
   for (const id of ["marquee", "kitchen"]) {

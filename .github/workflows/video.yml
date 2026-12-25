@@ -1,16 +1,12 @@
-name: Model run and demo video
+name: Demo video
 
 # Runs an open model on the runner, so no key or paid service is involved.
 on:
   workflow_dispatch:
     inputs:
-      job:
-        type: choice
-        options: [both, model, video]
-        default: both
       model:
-        description: An Ollama model that can call tools
-        default: qwen3:8b
+        description: An Ollama model that can call tools. Empty films without the assistant's answer
+        default: ""
       site:
         description: The site to film
         default: https://soho7895-blip.github.io/rain-date/
@@ -20,35 +16,14 @@ permissions:
 
 env:
   MODEL: ${{ inputs.model }}
+  STRETCH: 8
   OLLAMA_CONTEXT_LENGTH: 16384
+  OLLAMA_NUM_PARALLEL: 2
   OLLAMA_ORIGINS: https://soho7895-blip.github.io,http://127.0.0.1:8080
   OLLAMA_KEEP_ALIVE: 60m
 
 jobs:
-  model:
-    if: inputs.job != 'video'
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: |
-          curl -fsSL https://ollama.com/install.sh | sh
-          sudo systemctl stop ollama || true
-          nohup ollama serve > /tmp/ollama.log 2>&1 &
-          sleep 4
-          ollama pull "$MODEL"
-      - run: node tests/model.mjs
-      - if: always()
-        run: cat test-results/model.md >> "$GITHUB_STEP_SUMMARY"
-      - if: always()
-        env: { GITHUB_TOKEN: "${{ github.token }}" }
-        run: bash tools/keep.sh test-results model
-
   video:
-    if: inputs.job != 'model'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -57,7 +32,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: sudo apt-get update && sudo apt-get install -y xvfb openbox xdotool ffmpeg fonts-open-sans dmz-cursor-theme
-      - run: |
+      - if: inputs.model != ''
+        run: |
           curl -fsSL https://ollama.com/install.sh | sh
           sudo systemctl stop ollama || true
           nohup ollama serve > /tmp/ollama.log 2>&1 &
