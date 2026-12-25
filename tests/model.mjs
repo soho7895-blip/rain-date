@@ -88,7 +88,7 @@ try {
     const finished = page.locator('.ns-inputbar[data-turn-active="false"]');
     while (!await finished.count() && Date.now() - start < 900000) {
       for (const yes of await page.locator("#ns-msgs .ns-consent button, dialog.assistant-review button").all()) {
-        if (/allow|ask|yes|ok/i.test(await yes.textContent().catch(() => "")) && await yes.isEnabled().catch(() => false)) { await yes.click({ timeout: 1000 }).catch(() => {}); break; }
+        if (/allow|ask|yes|ok|move it/i.test(await yes.textContent().catch(() => "")) && await yes.isEnabled().catch(() => false)) { await yes.click({ timeout: 1000 }).catch(() => {}); break; }
       }
       await page.waitForTimeout(1000);
     }
