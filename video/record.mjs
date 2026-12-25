@@ -163,6 +163,7 @@ try {
   // Take the focus from the address bar.
   await page.mouse.click(8, 300);
   await glide(1200, 620, 0.2);
+  await sleep(6); // A busy machine shows this late.
   await part("rain", async () => {
     await sleep(1);
     await point(page.locator("#headline"), { share: 0.35, seconds: 1 });
@@ -287,6 +288,7 @@ try {
   await page.locator("#start-again").click();
   await page.bringToFront();
   await scrollTo(page.locator("#vendors"), 0.08, 0.1);
+  await sleep(4);
   await part("end", async () => {
     await point(page.locator("#vendors li").first(), { seconds: 0.5 });
     await sleep(3.4);
