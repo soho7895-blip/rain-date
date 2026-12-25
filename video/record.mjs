@@ -263,8 +263,9 @@ try {
     if (!MODEL) return;
     await press(page.locator("#ns-send"), { seconds: 0.4 });
     await faster(3.5, async () => {
-      await row("Priya Sound").locator("td.yes").first().waitFor({ state: "attached", timeout: 1500000 });
+      await sleep(2);
       await page.locator('.ns-inputbar[data-turn-active="false"]').waitFor({ timeout: 1500000 });
+      if (!await row("Priya Sound").locator("td.yes").count()) throw new Error("The model did not record the reply. Film again.");
       await sleep(1);
     });
     await sleep(1.6);
