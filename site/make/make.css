@@ -40,3 +40,5 @@
   .taken-entry, .booking-entry { grid-template-columns: minmax(0, 1fr); }
   .booking-entry .pair { grid-column: auto; }
 }
+.hero .fine { margin-top: 10px; }
+.entry > .link { justify-self: start; }
