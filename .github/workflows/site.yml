@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: The same tests on each of the next 28 days
+        run: npm run test:days
       - name: The whole flow in Chrome, vendors on another origin
         run: node tests/browser.mjs
       - uses: actions/checkout@v7

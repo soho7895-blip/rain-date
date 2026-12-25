@@ -1,6 +1,6 @@
 // The "Make your own desk" page: a form, a preview worked out by the same Desk class the
 // finished site uses, and a zip put together in the browser. Nothing is sent anywhere.
-import { addDays, localDate, money, shortDate, weekdayName } from "../js/dates.js";
+import { addDays, demoEventDate, localDate, money, shortDate, weekdayName } from "../js/dates.js";
 import { h } from "../js/dom.js";
 import { Desk } from "../desks/band/js/desk.js";
 import { configModule, deskValues, fillFile } from "./desk-site.js";
@@ -13,13 +13,14 @@ const $ = selector => document.querySelector(selector);
 const field = name => form.elements.namedItem(name);
 const today = () => localDate(new Date());
 
+// Booked for a Saturday and busy on the Sunday, whatever day it is today.
 const EXAMPLE = () => ({
   name: "Juniper Sound", trade: "PA and stage hire", about: "Two vans, one stage and speakers that a whole street can hear.",
   phone: "555 0148", email: "hello@junipersound.example", color: "#1f5c4d",
   facts: ["We need one 13 amp socket within 30 metres.", "Our stage packs down in 40 minutes."],
-  closedWeekdays: [1], minNoticeDays: 2, taken: [{ day: addDays(today(), 9), why: "Playing a wedding" }],
+  closedWeekdays: [1], minNoticeDays: 2, taken: [{ day: addDays(demoEventDate(today()), 1), why: "Playing a wedding" }],
   move: { fee: 40, freeDays: 5 }, cancel: { fee: 120, freeDays: 14 }, undo: { kind: "fee", fee: 30, hours: 24 },
-  maxGustMph: 30, bookings: [{ ref: "JS-101", what: "Small stage and PA, noon to 6", date: addDays(today(), 8), price: 380 }],
+  maxGustMph: 30, bookings: [{ ref: "JS-101", what: "Small stage and PA, noon to 6", date: demoEventDate(today()), price: 380 }],
 });
 const BLANK = () => ({
   name: "", trade: "", about: "", phone: "", email: "", color: "#1f5c4d", facts: [], closedWeekdays: [], minNoticeDays: 1, taken: [],
