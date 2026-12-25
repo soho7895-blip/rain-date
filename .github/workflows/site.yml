@@ -68,3 +68,21 @@ jobs:
           include-hidden-files: true
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  live:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: cognizant-ai-labs/agentic-web
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: The Stage 1 check, on the live site and a live vendor
+        run: |
+          sleep 20
+          for page in "" desks/band/; do
+            node conformance/check_site.mjs "https://soho7895-blip.github.io/rain-date/$page" | tee -a live.txt
+          done
+          grep -c "^Result: PASS" live.txt | grep -qx 2
