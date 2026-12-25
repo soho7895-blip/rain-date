@@ -16,6 +16,15 @@ test("a place search that fails once is tried again", async () => {
   assert.deepEqual(places, [{ name: "Leeds, England, United Kingdom", lat: 53.79648, lon: -1.54785 }]);
 });
 
+test("a read is tried again after a quick failure, and given up in the end", async () => {
+  const { again } = await import("../dist/js/again.js");
+  let calls = 0;
+  assert.equal(await again(async () => { if (++calls < 3) throw new Error("answered 503"); return "here"; }, [1, 1]), "here");
+  calls = 0;
+  await assert.rejects(again(async () => { calls++; throw new Error("answered 503"); }, [1, 1]), /503/);
+  assert.equal(calls, 3);
+});
+
 test("a service that stays silent is named in plain words", async () => {
   await assert.rejects(liveForecast({ name: "Leeds", lat: 53.8, lon: -1.55 }, async () => { throw new DOMException("The operation timed out.", "TimeoutError"); }), /^Error: The weather service did not answer\.$/);
 });

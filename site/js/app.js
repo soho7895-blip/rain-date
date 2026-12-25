@@ -1,4 +1,5 @@
 // Starts the page: the store, the view, and everything that talks to someone else.
+import { again } from "./again.js";
 import { calendarFile } from "./calendar.js";
 import { askInWindow, findDesk, parseNetworkUrl, readFrom } from "./all-or-none/desk-client.js";
 import { addDays, isDate, longDate, shortDate } from "./dates.js";
@@ -69,8 +70,7 @@ export class App {
     const failed = [];
     await Promise.all(waiting.map(async booking => {
       try {
-        const desk = await this.desk(booking);
-        const answer = await readFrom(desk, "quote_move", { bookingRef: booking.ref, days });
+        const answer = await again(async () => readFrom(await this.desk(booking), "quote_move", { bookingRef: booking.ref, days }));
         if (answer.ok) this.store.recordAnswer(booking.id, answer);
         else failed.push(`${booking.name}: ${answer.reason}`);
       } catch (error) {

@@ -1,5 +1,6 @@
 // The "Make your own desk" page: a form, a preview worked out by the same Desk class the
 // finished site uses, and a zip put together in the browser. Nothing is sent anywhere.
+import { again } from "../js/again.js";
 import { addDays, demoEventDate, localDate, money, shortDate, weekdayName } from "../js/dates.js";
 import { h } from "../js/dom.js";
 import { Desk } from "../desks/band/js/desk.js";
@@ -172,7 +173,7 @@ async function download() {
   button.textContent = "Putting it together…";
   try {
     const { config } = result;
-    const bytes = zip(await siteFiles(config, getBytes));
+    const bytes = zip(await siteFiles(config, url => again(() => getBytes(url))));
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
     h("a", { href: url, download: `${config.id}.zip` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
