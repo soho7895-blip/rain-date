@@ -92,8 +92,15 @@ jobs:
           node-version: 22
       - name: The Stage 1 check, on the live site and a live vendor
         run: |
-          sleep 20
-          for page in "" desks/band/; do
-            node conformance/check_site.mjs "https://soho7895-blip.github.io/rain-date/$page" | tee -a live.txt
-          done
-          grep -c "^Result: PASS" live.txt | grep -qx 2
+          # The host can answer 503 for a moment right after publishing. A page that fails
+          # for any other reason fails all three times.
+          check() {
+            for wait in 20 60 120; do
+              sleep $wait
+              node conformance/check_site.mjs "https://soho7895-blip.github.io/rain-date/$1" | tee live.txt
+              if grep -q "^Result: PASS" live.txt; then return 0; fi
+            done
+            return 1
+          }
+          check ""
+          check desks/band/
