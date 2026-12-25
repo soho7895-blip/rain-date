@@ -189,6 +189,9 @@ dialog .hosts { list-style: none; padding: 0; }
   .corner, tbody th, tfoot th { width: 124px; }
   tbody th, tfoot th { position: sticky; left: 0; z-index: 2; background: var(--cloud); padding-right: 8px; font-size: 15px; }
   .corner { position: sticky; left: 0; z-index: 2; background: var(--cloud); }
+  /* The days scroll under the names. Cover the strip left of the names too. */
+  .corner, tbody th, tfoot th { box-shadow: -10px 0 0 var(--cloud); }
+  .day-in > .tag { white-space: nowrap; padding: 3px 6px; margin-left: -4px; }
   .what { display: none; }
   .step { grid-template-columns: 26px minmax(0, 1fr); }
   .step-buttons { grid-column: 2; justify-content: flex-start; margin-top: 6px; }
