@@ -20,6 +20,7 @@ Dates are `YYYY-MM-DD` in the desk's local calendar. Money is in whole cents.
 {
   "ok": true,
   "vendor": "The Low Tide Five",
+  "phone": "555 0126",
   "booking": { "ref": "LT-77", "what": "Two sets, 2 pm and 4 pm", "date": "2027-01-02", "day": "Saturday 2 January", "price": "$450" },
   "days": [
     { "date": "2027-01-09", "day": "Saturday 9 January", "free": false, "reason": "Playing at a wedding" },

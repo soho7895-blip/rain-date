@@ -101,6 +101,7 @@ export class Desk {
     return {
       ok: true,
       vendor: this.config.name,
+      phone: this.config.phone,
       booking: { ref: booking.ref, what: booking.what, date: booking.date, day: longDate(booking.date), price: money(booking.priceCents) },
       days: days.map(date => {
         const problem = this.problemWith(date, booking);
