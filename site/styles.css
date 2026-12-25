@@ -181,7 +181,8 @@ dialog .hosts { list-style: none; padding: 0; }
 }
 @media (max-width: 640px) {
   main, .top, footer { width: calc(100% - 28px); }
-  .top nav a:nth-child(2) { display: none; }
+  .top nav a:nth-child(-n+2) { display: none; }
+  .top nav { gap: 6px 16px; flex-wrap: nowrap; font-size: 14.5px; }
   .hero { padding: 16px 0 22px; }
   .lede { font-size: 18px; }
   table { --who: 124px; min-width: calc(124px + var(--days, 8) * 96px); }
