@@ -35,6 +35,11 @@ jobs:
             node conformance/check_site.mjs "http://127.0.0.1:8080/$page" --local-site | tee -a ../test-results/conformance.txt
           done
           grep -c "^Result: PASS" ../test-results/conformance.txt | grep -qx 2
+      - name: A site from one settings file, as docs/vendor-kit.md says
+        run: |
+          sed '/"example"/d' vendors/bounce.json > my-shop.json
+          node tools/build.mjs --only my-shop.json --base http://127.0.0.1:8080/
+          cd agentic-web && node conformance/check_site.mjs http://127.0.0.1:8080/ --local-site | tee /dev/stderr | grep -q "^Result: PASS"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
