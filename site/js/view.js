@@ -150,7 +150,7 @@ export class View {
   showDay(date) {
     if (date === this.shownDay) return;
     this.shownDay = date;
-    const head = date && $("#board .day.chosen, #board .day.best");
+    const head = date && ($("#board .day.chosen") || $("#board .day.best"));
     if (!head) return;
     const names = $("#board .corner").offsetWidth;
     $(".scroll").scrollTo?.({ left: head.offsetLeft - names - 14, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
