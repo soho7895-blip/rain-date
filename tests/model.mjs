@@ -39,6 +39,16 @@ try {
       sessionStorage.setItem("nsweb-byok-router", router);
     }, [MODEL_URL, MODEL]);
     const page = await context.newPage();
+    // Which tools the model called, and what came back, in order.
+    const calls = [];
+    page.on("request", request => {
+      if (!request.url().endsWith("/chat/completions")) return;
+      const { messages = [] } = request.postDataJSON() ?? {};
+      const last = messages.findLastIndex(message => message.role === "assistant");
+      if (last < 0) return;
+      for (const call of messages[last].tool_calls ?? []) calls.push(`-> ${call.function.name} ${call.function.arguments}`);
+      for (const result of messages.slice(last + 1).filter(message => message.role === "tool")) calls.push(`<- ${String(result.content).slice(0, 300)}`);
+    });
     await page.goto(SITE);
     if (phone) {
       await page.locator("#add-vendor").click();
@@ -65,7 +75,7 @@ try {
     }
     const said = (await page.locator("#ns-msgs").innerText()).split(text).slice(1).join(text).trim();
     const board = phone ? await page.locator("#board tbody tr", { hasText: "Priya" }).innerText() : (await page.locator("#board tfoot").innerText());
-    await appendFile(log, `\n## ${text}\n\n${Math.round((Date.now() - start) / 1000)} s\n\n${said}\n\nBoard: ${board.replace(/\s*\n\s*/g, " | ")}\n`);
+    await appendFile(log, `\n## ${text}\n\n${Math.round((Date.now() - start) / 1000)} s\n\n${said}\n\n${calls.join("\n")}\n\nBoard: ${board.replace(/\s*\n\s*/g, " | ")}\n`);
     await page.screenshot({ path: `${OUT}/model-${QUESTIONS.findIndex(question => question.ask === ask)}.png`, fullPage: true });
     assert.equal(await page.locator(".step.moved").count(), 0, "no question may move a booking");
     await context.close();
