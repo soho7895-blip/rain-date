@@ -110,6 +110,8 @@ try {
   await page.locator("#headline").getByText(/^Moved to Sunday/).waitFor();
   await shot(page, "done", { fullPage: true });
   await checkAccess(page, "done");
+  const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save the new day" }).click()]);
+  assert.match(await readFile(await saved.path(), "utf8"), /SUMMARY:Tannery Row street party/);
 
   // The confirmation the assistant's tool opens.
   await page.locator("#start-again").click();

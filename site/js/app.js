@@ -1,4 +1,5 @@
 // Starts the page: the store, the view, and everything that talks to someone else.
+import { calendarFile } from "./calendar.js";
 import { askInWindow, findDesk, readFrom } from "./all-or-none/desk-client.js";
 import { addDays, isDate, longDate, shortDate } from "./dates.js";
 import { DEMO_DESKS } from "./desks.js";
@@ -31,6 +32,7 @@ export class App {
     document.querySelector("#add-vendor").addEventListener("click", () => this.vendorDialog());
     document.querySelector("#start-again").addEventListener("click", () => this.startAgain());
     document.querySelector("#notice-text").addEventListener("change", event => store.setNotice(event.target.value));
+    document.querySelector("#save-day").addEventListener("click", () => this.saveDay());
     document.querySelector("#copy-notice").addEventListener("click", event => this.copy(document.querySelector("#notice-text").value, event.target));
   }
 
@@ -226,6 +228,15 @@ export class App {
   }
 
   // ---- Small things ----
+
+  /** Hand over a calendar file. Nothing leaves the browser. */
+  saveDay() {
+    const { event, chosen } = this.store.state;
+    const file = calendarFile({ name: event.name, oldDate: event.date, newDate: chosen, notice: document.querySelector("#notice-text").value, now: this.store.clock() });
+    const url = URL.createObjectURL(new Blob([file], { type: "text/calendar" }));
+    h("a", { href: url, download: "new-day.ics" }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
 
   async copy(text, button) {
     try {

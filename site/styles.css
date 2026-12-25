@@ -161,7 +161,7 @@ dialog label input:not([type="radio"], [type="checkbox"]), dialog textarea { dis
 dialog .hosts { list-style: none; padding: 0; }
 .hosts li { border-top: 1px solid var(--line); padding: 8px 0; }
 .hosts span { display: block; font-size: 14.5px; color: #4c5f6a; overflow-wrap: anywhere; }
-.row { display: flex; gap: 10px; align-items: end; }
+.row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
 .row.end { justify-content: flex-end; }
 .places label { display: flex !important; gap: 9px; font-weight: 400 !important; padding: 7px 0; }
 .problem { color: var(--no); font-weight: 600; }

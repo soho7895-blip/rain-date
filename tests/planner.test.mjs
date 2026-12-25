@@ -15,6 +15,7 @@ const { buildToolTable, runAgent } = await import("../dist/runtime/runner.js");
 const { TraceBus } = await import("../dist/runtime/trace.js");
 const { Desk, ReceiptStore } = await import("../dist/desks/band/js/desk.js");
 const { candidateDays } = await import("../dist/js/planner.js");
+const { calendarFile } = await import("../dist/js/calendar.js");
 const { addDays } = await import("../dist/js/dates.js");
 
 const store = App.page.store;
@@ -125,6 +126,17 @@ test("a full move ends with a notice that states only the facts", async () => {
   assert.equal($("#notice").hidden, false);
   assert.match($("#notice-text").value, /we have moved from Saturday .* to Sunday/);
   assert.equal(store.startOwnEvent({ name: "Fete", date: day(20) }).ok, true, "a finished move does not block the next event");
+});
+
+test("the calendar file is one all-day entry any calendar can read", () => {
+  const notice = `Neue Zeit; schön, \\ wirklich\n${"Jülich ".repeat(30)}`;
+  const file = calendarFile({ name: "Fête, part 2", oldDate: "2027-02-27", newDate: "2027-02-28", notice, now: new Date("2027-02-20T10:00:00Z") });
+  assert.ok(file.split("\r\n").every(line => Buffer.byteLength(line) <= 75));
+  const lines = file.replace(/\r\n /g, "").split("\r\n");
+  assert.ok(lines.includes("DTSTART;VALUE=DATE:20270228") && lines.includes("DTEND;VALUE=DATE:20270301"));
+  assert.ok(lines.includes("SUMMARY:Fête\\, part 2") && lines.includes("DTSTAMP:20270220T100000Z"));
+  const text_ = lines.find(line => line.startsWith("DESCRIPTION:")).slice(12);
+  assert.equal(text_.replace(/\\(.)/g, (all, char) => (char === "n" ? "\n" : char)), notice);
 });
 
 test("a vendor on the phone works like any other", async () => {
