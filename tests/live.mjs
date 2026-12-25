@@ -12,7 +12,22 @@ const browser = await chromium.launch({ channel: "chrome" });
 
 async function visit(name, options, timezoneId) {
   const context = await browser.newContext({ ...options, timezoneId });
+  context.setDefaultTimeout(15000);
   const page = await context.newPage();
+  try {
+    await tour(name, page, timezoneId);
+  } catch (error) {
+    await page.screenshot({ path: `${OUT}/live-${name}-failed.png` });
+    console.log(await page.evaluate(() => {
+      const box = element => { const { x, y, width, height } = element.getBoundingClientRect(); return [x, y, width, height].map(Math.round).join(" "); };
+      return JSON.stringify({ inner: [innerWidth, innerHeight], view: [visualViewport.width, visualViewport.height, visualViewport.scale, visualViewport.offsetLeft, visualViewport.offsetTop], page: [document.documentElement.clientWidth, document.documentElement.scrollWidth, document.body.scrollWidth], dialogs: [...document.querySelectorAll("dialog[open]")].map(dialog => [box(dialog), dialog.scrollTop, dialog.scrollHeight, ...[...dialog.querySelectorAll("button")].map(box)]) });
+    }));
+    throw error;
+  }
+  await context.close();
+}
+
+async function tour(name, page, timezoneId) {
   const problems = [];
   page.on("pageerror", error => problems.push(error.message));
   await page.goto(SITE);
@@ -42,7 +57,6 @@ async function visit(name, options, timezoneId) {
   await page.screenshot({ path: `${OUT}/live-${name}-forecast.png`, fullPage: true });
   assert.deepEqual(problems, []);
   console.log(`${name}, ${timezoneId}: moved all five, then read the real forecast: ${chances.join(" ").replace(/\s+/g, " ")}`);
-  await context.close();
 }
 
 try {
