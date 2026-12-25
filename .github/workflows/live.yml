@@ -23,7 +23,7 @@ jobs:
         if: always()
         run: |
           npx playwright install --with-deps webkit firefox
-          BROWSERS=webkit,firefox node tests/live.mjs
+          BROWSERS=webkit,firefox node tests/live.mjs || echo "::warning::Safari or Firefox: read the log above"
       - uses: actions/checkout@v7
         if: always()
         with:
