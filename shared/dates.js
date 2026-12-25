@@ -26,6 +26,16 @@ export const isDate = text => typeof text === "string"
   && /^\d{4}-\d{2}-\d{2}$/.test(text)
   && new Date(toUtc(text)).toISOString().slice(0, 10) === text;
 
+/**
+ * A day just gone by, read as the coming one. Assistants asked in December about
+ * "10 January" often write this year. Other dates come back as they are.
+ */
+export const comingDate = (date, today) => {
+  if (!isDate(date) || date >= today) return date;
+  const next = `${Number(date.slice(0, 4)) + 1}${date.slice(4)}`;
+  return isDate(next) && next >= today && daysBetween(today, next) <= 180 ? next : date;
+};
+
 /** "Saturday 2 January" */
 export const longDate = date => `${weekdayName(date)} ${Number(date.slice(8))} ${MONTHS[Number(date.slice(5, 7)) - 1]}`;
 /** "Sat 2 Jan" */

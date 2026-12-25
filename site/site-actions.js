@@ -2,6 +2,7 @@
 // page's own button. None of them moves a booking: only the visitor does that, in the
 // vendor's own window.
 import { App } from "./js/app.js";
+import { comingDate } from "./js/dates.js";
 import { orderAction } from "./js/order-action.js";
 
 const NONE = { type: "object", properties: {}, additionalProperties: false };
@@ -77,7 +78,7 @@ export function registerActions(actions) {
         addDay: { type: "string", format: "date", description: "One more day to compare, YYYY-MM-DD." },
       },
     },
-    execute: args => store().setLimits(args),
+    execute: ({ addDay, ...args }) => store().setLimits({ ...args, addDay: addDay && comingDate(addDay, store().today()) }),
   });
   actions.register({
     name: "choose_day",
@@ -89,7 +90,7 @@ export function registerActions(actions) {
       required: ["date"],
       properties: { date: { type: "string", format: "date", description: "A day from get_event whose verdict is that it works, YYYY-MM-DD." } },
     },
-    execute: ({ date }) => store().chooseDay(date),
+    execute: ({ date }) => store().chooseDay(comingDate(date, store().today())),
   });
   actions.register({
     name: "get_notice_facts",

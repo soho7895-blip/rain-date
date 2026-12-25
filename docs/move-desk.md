@@ -33,6 +33,7 @@ Dates are `YYYY-MM-DD` in the desk's local calendar. Money is in whole cents.
 ```
 
 - 1 to 31 days a call. It holds nothing and changes nothing. A desk may accept a call without `days` and answer for days of its own choice; ours take the next eight weekend days.
+- Ours read a day that has just gone by as the same date next year, since assistants asked in December about "10 January" often write the old year. Planners always send coming days.
 - `day` is the date in words, so that an assistant never has to work out a weekday. Planners read `date` and may ignore it.
 - `undo.feeCents` is `null` when the desk cannot take a move back. Planners put such a desk last.
 - `undo.minutes` is how long going back stays possible.

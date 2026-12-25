@@ -35,6 +35,6 @@
       { "noticeDays": 14, "cents": 5000, "text": "Cancelling with 14 days' notice costs $50." },
       { "noticeDays": 0, "cents": 20000, "text": "Cancelling with less than 14 days' notice costs the $200 deposit." }
     ],
-    "undo": { "cents": 0, "minutes": 120, "text": "Going back to the old day is free for 2 hours." }
+    "undo": { "cents": 0, "minutes": 120, "text": "Going back to the old day is free for 2 hours after you move." }
   }
 }

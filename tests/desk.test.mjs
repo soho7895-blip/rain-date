@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
-import { addDays, demoEventDate, weekday } from "../shared/dates.js";
+import { addDays, comingDate, demoEventDate, weekday } from "../shared/dates.js";
 
 // The kit's modules import ./dates.js, which the build puts next to them.
 const { Desk, ReceiptStore } = await import("../dist/desks/band/js/desk.js");
@@ -39,9 +39,13 @@ test("on any day of the year the example has exactly the days its story needs", 
 test("asked about no day in particular, a desk answers for the next weekends, weekdays named", async () => {
   const { desk: d } = await desk("band", "2027-01-04");
   const { days, booking } = d.quote({ bookingRef: "LT-77" });
-  assert.deepEqual(days.map(day => day.day), ["Saturday 9 January", "Sunday 10 January", "Saturday 16 January", "Sunday 17 January", "Saturday 23 January", "Sunday 24 January", "Saturday 30 January", "Sunday 31 January"]);
+  assert.deepEqual(days.map(day => day.day), ["Sunday 10 January", "Saturday 16 January", "Sunday 17 January", "Saturday 23 January", "Sunday 24 January", "Saturday 30 January", "Sunday 31 January", "Saturday 6 February"]);
   assert.equal(booking.day, "Saturday 9 January");
-  assert.equal(days[0].feeCents, 0, "its own day");
+});
+
+test("a January day asked for in December with the old year means the coming one", () => {
+  assert.equal(comingDate("2026-01-10", "2026-12-25"), "2027-01-10");
+  for (const date of ["2027-01-10", "2026-12-24", "2025-01-10", "2024-02-29", "soon"]) assert.equal(comingDate(date, "2026-12-25"), date);
 });
 
 test("a move gives a receipt, happens once per moveId, and can be taken back in time", async () => {
@@ -84,4 +88,10 @@ test("every vendor file has what the kit needs", async () => {
       assert.deepEqual(rules.map(r => r.noticeDays), rules.map(r => r.noticeDays).sort((a, b) => b - a));
     }
   }
+});
+
+test("the action two sites share reads the old year as the coming day", async () => {
+  const { quoteAction } = await import("../dist/desks/band/js/quote-action.js");
+  const { desk: d } = await desk("band", "2026-12-25");
+  assert.deepEqual(quoteAction(d).execute({ bookingRef: "LT-77", days: ["2026-01-10"] }).days, [{ date: "2027-01-10", day: "Sunday 10 January", free: true, feeCents: 0 }]);
 });

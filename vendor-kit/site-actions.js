@@ -1,5 +1,6 @@
 // What this vendor's own assistant may do on this page.
 import { App } from "./js/app.js";
+import { comingDate } from "./js/dates.js";
 import { factsAction, quoteAction } from "./js/quote-action.js";
 
 export function registerActions(actions) {
@@ -21,7 +22,7 @@ export function registerActions(actions) {
       },
     },
     execute: args => {
-      const answer = desk.move({ moveId: "own-page", ...args });
+      const answer = desk.move({ moveId: "own-page", ...args, toDate: comingDate(args.toDate, desk.today()) });
       if (answer.ok) App.page.look(args.bookingRef);
       return answer;
     },

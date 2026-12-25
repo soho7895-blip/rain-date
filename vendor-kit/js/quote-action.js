@@ -1,3 +1,5 @@
+import { comingDate } from "./dates.js";
+
 // The two reads every planner and agent may use. The page and the bridge register the same
 // definitions, each with its own Desk.
 export const factsAction = (desk, sharing = {}) => ({
@@ -23,5 +25,5 @@ export const quoteAction = (desk, sharing = {}) => ({
       days: { type: "array", minItems: 1, maxItems: 31, items: { type: "string", format: "date" }, description: "Days to check, YYYY-MM-DD. Leave out to check the next eight weekend days." },
     },
   },
-  execute: args => desk.quote(args),
+  execute: ({ bookingRef, days }) => desk.quote({ bookingRef, days: days?.map(date => comingDate(date, desk.today())) }),
 });

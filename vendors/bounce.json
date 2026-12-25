@@ -32,6 +32,6 @@
     "cancel": [
       { "noticeDays": 0, "cents": 9500, "text": "Cancelling costs the $95 deposit." }
     ],
-    "undo": { "cents": 0, "minutes": 720, "text": "Going back to the old day is free for 12 hours." }
+    "undo": { "cents": 0, "minutes": 720, "text": "Going back to the old day is free for 12 hours after you move." }
   }
 }

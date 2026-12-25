@@ -80,19 +80,20 @@ export class Desk {
     return { feeCents: undo.cents, minutes: undo.minutes, text: undo.text };
   }
 
-  /** The next weekend days from tomorrow, for someone who names no day. */
-  weekendDays(count = 8) {
+  /** The next weekend days this booking is not on, for someone who names no day. */
+  weekendDays(booking, count = 8) {
     const days = [];
     for (let date = addDays(this.today(), 1); days.length < count; date = addDays(date, 1)) {
-      if ([0, 6].includes(weekday(date))) days.push(date);
+      if ([0, 6].includes(weekday(date)) && date !== booking.date) days.push(date);
     }
     return days;
   }
 
   /** Answer quote_move: which days are free, and what each would cost. Changes nothing. */
-  quote({ bookingRef, days = this.weekendDays() }) {
+  quote({ bookingRef, days: asked }) {
     const booking = this.booking(bookingRef);
     if (!booking) return this.unknownBooking();
+    const days = asked ?? this.weekendDays(booking);
     const bad = days.find(day => !isDate(day));
     if (bad !== undefined || !days.length || days.length > MAX_DAYS) return { ok: false, code: "bad_request", reason: `Give 1 to ${MAX_DAYS} days as YYYY-MM-DD.` };
     const move = this.tier(this.config.fees.move, booking.date);
