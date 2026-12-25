@@ -55,6 +55,7 @@ A desk must:
 | --- | --- |
 | `visitor_closed` | The visitor did not decide. Ask again when they want to |
 | `day_taken`, `same_day`, `unknown_booking`, `bad_request` | The desk says no. Stop and take the others back |
+| `not_trusted` | Set by the client: the desk does not list this planner. The visitor has to move the booking with the vendor |
 | `fee_changed` | Quote again before asking the visitor |
 
 No answer at all (the window died after the request went out) is neither yes nor no. Call again with the same `moveId`.

@@ -67,7 +67,7 @@ class Connection {
           if (!call) return;
           this.waiting.delete(data.id);
           clearTimeout(call.timer);
-          data.ok ? call.resolve(data.value) : call.reject(new Error(data.error));
+          data.ok ? call.resolve(data.value) : call.reject(Object.assign(new Error(data.error), { fromDesk: true }));
         };
         peer().postMessage({ protocol: PROTOCOL, type: "connect" }, this.desk.origin, [channel.port2]);
         finish();
@@ -147,6 +147,10 @@ export async function askInWindow(desk, name, args) {
   } catch (error) {
     popup.close();
     if (!sent) return { ok: false, code: "visitor_closed", reason: "The window closed before anything was sent." };
+    // The bridge says this before it runs anything, so the booking is where it was.
+    if (error.fromDesk && /not exposed/.test(error.message)) {
+      return { ok: false, code: "not_trusted", reason: `${desk.brand}'s site does not take moves from this page. Ring them, or move the booking on their site.` };
+    }
     return null;
   } finally {
     clearInterval(watch);
