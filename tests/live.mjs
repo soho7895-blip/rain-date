@@ -3,7 +3,7 @@
 // The workflow runs it on each build before publishing too.
 //   node tests/live.mjs [https://soho7895-blip.github.io/rain-date/]      (needs Google Chrome)
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { chromium, devices, firefox, webkit } from "playwright";
 
 const SITE = process.argv[2] || "https://soho7895-blip.github.io/rain-date/";
@@ -45,7 +45,18 @@ async function tour(name, page, timezoneId) {
   for (const path of ["make/", "desks/permit/", "desks/marquee/", "desks/kitchen/", "desks/band/", "desks/bounce/", ""]) {
     await page.goto(SITE + path);
     await fits();
+    if (path !== "make/") continue;
+    // A business makes its own site and gets it as one file.
+    await page.getByRole("button", { name: "Fill in an example" }).click();
+    await page.getByText("Could JS-101 move from").waitFor();
+    await fits();
+    const [made] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download my site" }).click()]);
+    const zip = await readFile(await made.path());
+    assert.equal(zip.readUInt32LE(0), 0x04034b50, "a zip file");
+    assert.ok(zip.length > 100000, `a whole site, not ${zip.length} bytes`);
   }
+  // The assistant has loaded, and asks for a key.
+  await page.waitForFunction(() => { const { textContent } = document.querySelector("#assistant-status"); return /key/i.test(textContent) && !/Connecting/.test(textContent); });
   await page.getByRole("button", { name: /^Ask all 5 vendors/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Ask them" }).click();
   await page.getByRole("button", { name: /^Plan the move to/ }).click();
@@ -56,13 +67,15 @@ async function tour(name, page, timezoneId) {
     await page.locator(".step", { hasText: vendor }).getByText(/Confirmed, receipt/).waitFor();
   }
   await page.locator("#headline").getByText(/^Moved to /).waitFor();
+  const [calendar] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save the new day" }).click()]);
+  assert.match(await readFile(await calendar.path(), "utf8"), /^BEGIN:VCALENDAR/);
   await fits();
   await page.screenshot({ path: `${OUT}/live-${name}-moved.png`, fullPage: true });
 
   // The real forecast, from Open-Meteo. A build on this computer is checked without it.
   if (SITE.startsWith("http:")) {
     assert.deepEqual(problems, []);
-    return console.log(`${name}: moved all five`);
+    return console.log(`${name}: made a site, moved all five`);
   }
   await page.reload();
   await page.locator("#start-again").click();
@@ -78,7 +91,7 @@ async function tour(name, page, timezoneId) {
   assert.ok(chances.some(text => /\d+%/.test(text)), `real chances of rain on the board, not ${chances}`);
   await page.screenshot({ path: `${OUT}/live-${name}-forecast.png`, fullPage: true });
   assert.deepEqual(problems, []);
-  console.log(`${name}, ${timezoneId}: moved all five, then read the real forecast: ${chances.join(" ").replace(/\s+/g, " ")}`);
+  console.log(`${name}, ${timezoneId}: made a site, moved all five, then read the real forecast: ${chances.join(" ").replace(/\s+/g, " ")}`);
 }
 
 for (const engine of (process.env.BROWSERS || "chrome").split(",")) {
