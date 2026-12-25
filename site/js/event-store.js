@@ -423,13 +423,14 @@ export class EventStore extends EventTarget {
     const { event, chosen, run } = this.state;
     if (!run || runStatus(run) !== "done") return refuse("Nothing to announce yet: not everyone has moved.");
     const missing = event.bookings.filter(booking => run.steps[booking.id]?.status !== "moved");
+    const say = ({ name, what }) => (what ? `${name} (${what})` : name);
     return {
       ok: true,
       event: event.name,
       oldDay: longDate(event.date),
       newDay: longDate(chosen),
-      stillComing: event.bookings.filter(booking => run.steps[booking.id]?.status === "moved").map(booking => booking.what || booking.name),
-      notComing: missing.map(booking => booking.what || booking.name),
+      stillComing: event.bookings.filter(booking => run.steps[booking.id]?.status === "moved").map(say),
+      notComing: missing.map(say),
     };
   }
 
