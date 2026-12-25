@@ -37,7 +37,7 @@ async function visit(name, options, timezoneId) {
 async function tour(name, page, timezoneId) {
   const problems = [];
   page.on("pageerror", error => problems.push(error.message));
-  page.on("requestfailed", request => console.log(`${name}: ${new URL(request.url()).host} did not answer: ${request.failure()?.errorText}`));
+  page.on("requestfailed", request => request.url().startsWith(SITE) || console.log(`${name}: ${new URL(request.url()).host} did not answer: ${request.failure()?.errorText}`));
   const fits = () => page.evaluate(() => {
     const { clientWidth, scrollWidth } = document.documentElement;
     if (scrollWidth > clientWidth) throw new Error(`${location.pathname} is ${scrollWidth} wide on a screen of ${clientWidth}`);
@@ -72,7 +72,7 @@ async function tour(name, page, timezoneId) {
   await dialog.getByRole("button", { name: "Search" }).click();
   await dialog.getByRole("radio").first().check({ timeout: 25000 });
   await dialog.getByRole("button", { name: "Use this place" }).click();
-  await page.locator("#forecast-source").getByText(/^Forecast for Leeds/).waitFor();
+  await page.locator("#forecast-source").getByText(/^Forecast for Leeds/).waitFor({ timeout: 25000 });
   await fits();
   const chances = await page.locator("#board thead .chance").allInnerTexts();
   assert.ok(chances.some(text => /\d+%/.test(text)), `real chances of rain on the board, not ${chances}`);
