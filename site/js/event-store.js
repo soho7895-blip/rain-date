@@ -86,6 +86,20 @@ export class EventStore extends EventTarget {
     return this.state.event.bookings.find(booking => booking.id === id) || null;
   }
 
+  /** A vendor by id, or by a name that fits only one: agents mix the two up. */
+  vendor(idOrName) {
+    const exact = this.booking(idOrName);
+    if (exact) return exact;
+    const wanted = clean(idOrName, 80).toLowerCase();
+    const fits = wanted ? this.state.event.bookings.filter(booking => booking.name.toLowerCase().includes(wanted)) : [];
+    return fits.length === 1 ? fits[0] : null;
+  }
+
+  noVendor() {
+    const { bookings } = this.state.event;
+    return refuse(`There is no such vendor on this event. Use one of these ids: ${bookings.map(booking => `${booking.id} (${booking.name})`).join(", ") || "none yet"}.`);
+  }
+
   comparison() {
     return compareDays(this.state.event, this.state.forecast);
   }
@@ -164,8 +178,9 @@ export class EventStore extends EventTarget {
   }
 
   /** Mark a vendor as needed, or as nice to have. */
-  setNeeded(id, must) {
-    if (!this.booking(id)) return refuse("There is no such vendor on this event.");
+  setNeeded(idOrName, must) {
+    const id = this.vendor(idOrName)?.id;
+    if (!id) return this.noVendor();
     const locked = this.locked();
     if (locked) return locked;
     this.setEvent({ bookings: this.state.event.bookings.map(booking => (booking.id === id ? { ...booking, must } : booking)) });
@@ -266,16 +281,16 @@ export class EventStore extends EventTarget {
    * :param undoFeeCents: What going back would cost, or null when they did not say.
    */
   recordReply({ vendorId, freeDays, moveFeeCents = 0, undoFeeCents = null, cancelFeeCents = 0 }) {
-    const booking = this.booking(vendorId);
-    if (!booking) return refuse("There is no such vendor on this event.");
+    const booking = this.vendor(vendorId);
+    if (!booking) return this.noVendor();
     if (booking.kind !== "phone") return refuse(`${booking.name} answers on its own site. Ask it there.`);
     const locked = this.locked();
     if (locked) return locked;
     const days = candidateDays(this.state.event);
     const stray = freeDays.find(day => !days.includes(day));
-    if (stray) return refuse(`${isDate(stray) ? longDate(stray) : stray} is not one of the days being compared.`);
+    if (stray) return refuse(`${isDate(stray) ? longDate(stray) : stray} is not one of the days being compared. They are ${days.slice(1).map(day => `${day} (${longDate(day)})`).join(", ")}.`);
     if ([moveFeeCents, undoFeeCents ?? 0, cancelFeeCents].some(cents => !Number.isInteger(cents) || cents < 0)) return refuse("Fees are whole cents, 0 or more.");
-    this.recordAnswer(vendorId, {
+    this.recordAnswer(booking.id, {
       ok: true,
       days: days.map(date => (freeDays.includes(date) || date === this.state.event.date
         ? { date, free: true, feeCents: date === this.state.event.date ? 0 : moveFeeCents }

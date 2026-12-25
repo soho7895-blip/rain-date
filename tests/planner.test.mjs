@@ -147,6 +147,8 @@ test("a vendor on the phone works like any other", async () => {
   assert.match(store.messageFor(id), /Could you do .* instead\?/);
   assert.equal(store.recordReply({ vendorId: id, freeDays: ["2020-01-01"] }).ok, false);
   assert.equal(store.recordReply({ vendorId: "band", freeDays: [] }).ok, false, "a desk's answer is not typed in by hand");
+  assert.match(store.recordReply({ vendorId: "Pria", freeDays: [] }).reason, new RegExp(`${id} \\(Priya Sound\\)`), "a refusal says how to get it right");
+  assert.equal(store.recordReply({ vendorId: "priya sound", freeDays: [day(6)] }).vendor, "Priya Sound", "a name works as well as an id");
   assert.equal(store.recordReply({ vendorId: id, freeDays: [day(14)], moveFeeCents: 4000 }).ok, true);
   assert.equal(store.comparison().best, day(14));
   store.chooseDay(day(14));
