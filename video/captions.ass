@@ -1,0 +1,40 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
+Style: Say,Open Sans,36,&H00FFFFFF,&H00000000,&H00000000,0,1,0,0,5,60,60,0
+Style: Note,Open Sans,28,&H00342222,&H0060D0FF,&H0060D0FF,1,3,8,0,9,60,30,20
+
+[Events]
+Format: Layer, Start, End, Style, Text
+Dialogue: 0,0:00:00.00,0:00:04.98,Say,{\pos(960,1030)}Your street party is next weekend, and there is a 92% chance of rain.
+Dialogue: 0,0:00:04.98,0:00:11.77,Say,{\pos(960,1030)}Five vendors are booked: a road permit, tents, a food truck, a brass band and a bouncy castle.
+Dialogue: 0,0:00:12.13,0:00:16.51,Say,{\pos(960,1030)}To move the party, all five have to say yes to the same new day.
+Dialogue: 0,0:00:16.51,0:00:21.31,Say,{\pos(960,1030)}If four move and the fifth can't, your party is split across two days.
+Dialogue: 0,0:00:21.66,0:00:24.89,Say,{\pos(960,1030)}Rain Date asks each vendor's own website.
+Dialogue: 0,0:00:24.89,0:00:30.56,Say,{\pos(960,1030)}Each one is an open agentic site, with its own agent, calendar and fees.
+Dialogue: 0,0:00:30.56,0:00:35.21,Say,{\pos(960,1030)}You see exactly what each one gets before anything is sent.
+Dialogue: 0,0:00:35.55,0:00:37.93,Say,{\pos(960,1030)}The answers land on one board.
+Dialogue: 0,0:00:37.93,0:00:43.88,Say,{\pos(960,1030)}This Saturday, the band is at a wedding, and it's too windy for the castle.
+Dialogue: 0,0:00:43.88,0:00:46.65,Say,{\pos(960,1030)}Sunday works for everyone, for $80.
+Dialogue: 0,0:00:47.00,0:00:51.96,Say,{\pos(960,1030)}Nobody can move five strangers in one step, so the order matters.
+Dialogue: 0,0:00:51.96,0:00:55.47,Say,{\pos(960,1030)}Whoever charges most to go back is asked last.
+Dialogue: 0,0:00:55.83,0:00:59.75,Say,{\pos(960,1030)}You confirm each move in the vendor's own window.
+Dialogue: 0,0:00:57.90,0:01:00.46,Note,Played 2× faster
+Dialogue: 0,0:01:00.46,0:01:04.80,Say,{\pos(960,1030)}Then the band says no. Nobody is stranded.
+Dialogue: 0,0:01:04.80,0:01:08.21,Say,{\pos(960,1030)}Taking the others back costs $25.
+Dialogue: 0,0:01:08.21,0:01:12.86,Say,{\pos(960,1030)}With the band first, it could have cost $175.
+Dialogue: 0,0:01:13.21,0:01:18.93,Say,{\pos(960,1030)}When everyone says yes, the whole party has moved, and a notice for the neighbours is ready.
+Dialogue: 0,0:01:13.21,0:01:14.98,Note,Played 2× faster
+Dialogue: 0,0:01:19.28,0:01:22.07,Say,{\pos(960,1030)}Some vendors only answer by text.
+Dialogue: 0,0:01:22.07,0:01:28.52,Say,{\pos(960,1030)}Paste their reply, and the assistant fills in the board, on your own AI key.
+Dialogue: 0,0:01:28.52,0:01:32.08,Say,{\pos(960,1030)}No agent can move a booking. Only you can.
+Dialogue: 0,0:01:19.63,0:01:22.37,Note,Played 2× faster
+Dialogue: 0,0:01:22.93,0:01:26.41,Note,Played 162× faster
+Dialogue: 0,0:01:32.43,0:01:37.15,Say,{\pos(960,1030)}The safest-order library and the vendor kit are open source.
+Dialogue: 0,0:01:37.15,0:01:41.80,Say,{\pos(960,1030)}One settings file gives a small business a site like these.
+Dialogue: 0,0:01:41.80,0:01:45.50,Say,{\pos(960,1030)}Rain Date. Move the whole event, or none of it.

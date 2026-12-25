@@ -1,0 +1,91 @@
+1
+00:00:00,000 --> 00:00:04,986
+Your street party is next weekend, and there is a 92% chance of rain.
+
+2
+00:00:04,986 --> 00:00:11,779
+Five vendors are booked: a road permit, tents, a food truck, a brass band and a bouncy castle.
+
+3
+00:00:12,130 --> 00:00:16,514
+To move the party, all five have to say yes to the same new day.
+
+4
+00:00:16,514 --> 00:00:21,310
+If four move and the fifth can't, your party is split across two days.
+
+5
+00:00:21,660 --> 00:00:24,890
+Rain Date asks each vendor's own website.
+
+6
+00:00:24,890 --> 00:00:30,562
+Each one is an open agentic site, with its own agent, calendar and fees.
+
+7
+00:00:30,562 --> 00:00:35,210
+You see exactly what each one gets before anything is sent.
+
+8
+00:00:35,559 --> 00:00:37,938
+The answers land on one board.
+
+9
+00:00:37,938 --> 00:00:43,884
+This Saturday, the band is at a wedding, and it's too windy for the castle.
+
+10
+00:00:43,884 --> 00:00:46,659
+Sunday works for everyone, for $80.
+
+11
+00:00:47,009 --> 00:00:51,969
+Nobody can move five strangers in one step, so the order matters.
+
+12
+00:00:51,969 --> 00:00:55,479
+Whoever charges most to go back is asked last.
+
+13
+00:00:55,830 --> 00:00:59,750
+You confirm each move in the vendor's own window.
+
+14
+00:01:00,463 --> 00:01:04,803
+Then the band says no. Nobody is stranded.
+
+15
+00:01:04,803 --> 00:01:08,213
+Taking the others back costs $25.
+
+16
+00:01:08,213 --> 00:01:12,863
+With the band first, it could have cost $175.
+
+17
+00:01:13,213 --> 00:01:18,933
+When everyone says yes, the whole party has moved, and a notice for the neighbours is ready.
+
+18
+00:01:19,282 --> 00:01:22,079
+Some vendors only answer by text.
+
+19
+00:01:22,079 --> 00:01:28,522
+Paste their reply, and the assistant fills in the board, on your own AI key.
+
+20
+00:01:28,522 --> 00:01:32,082
+No agent can move a booking. Only you can.
+
+21
+00:01:32,431 --> 00:01:37,155
+The safest-order library and the vendor kit are open source.
+
+22
+00:01:37,155 --> 00:01:41,800
+One settings file gives a small business a site like these.
+
+23
+00:01:41,800 --> 00:01:45,501
+Rain Date. Move the whole event, or none of it.
