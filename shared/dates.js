@@ -27,13 +27,15 @@ export const isDate = text => typeof text === "string"
   && new Date(toUtc(text)).toISOString().slice(0, 10) === text;
 
 /**
- * A day just gone by, read as the coming one. Assistants asked in December about
- * "10 January" often write this year. Other dates come back as they are.
+ * A day in the past, read as the next one of that date when it is less than half a year
+ * off. An assistant asked about "10 January" may write any old year. Other dates come back
+ * as they are.
  */
 export const comingDate = (date, today) => {
   if (!isDate(date) || date >= today) return date;
-  const next = `${Number(date.slice(0, 4)) + 1}${date.slice(4)}`;
-  return isDate(next) && next >= today && daysBetween(today, next) <= 180 ? next : date;
+  const year = Number(today.slice(0, 4));
+  const next = [year, year + 1].map(y => `${y}${date.slice(4)}`).find(day => isDate(day) && day >= today);
+  return next && daysBetween(today, next) <= 180 ? next : date;
 };
 
 /** "Saturday 2 January" */

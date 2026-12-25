@@ -43,9 +43,10 @@ test("asked about no day in particular, a desk answers for the next weekends, we
   assert.equal(booking.day, "Saturday 9 January");
 });
 
-test("a January day asked for in December with the old year means the coming one", () => {
-  assert.equal(comingDate("2026-01-10", "2026-12-25"), "2027-01-10");
-  for (const date of ["2027-01-10", "2026-12-24", "2025-01-10", "2024-02-29", "soon"]) assert.equal(comingDate(date, "2026-12-25"), date);
+test("a January day asked for in December with an old year means the coming one", () => {
+  for (const date of ["2026-01-10", "2024-01-10"]) assert.equal(comingDate(date, "2026-12-25"), "2027-01-10");
+  assert.equal(comingDate("2024-01-10", "2027-01-05"), "2027-01-10");
+  for (const date of ["2027-01-10", "2026-12-24", "2024-02-29", "soon"]) assert.equal(comingDate(date, "2026-12-25"), date);
 });
 
 test("a move gives a receipt, happens once per moveId, and can be taken back in time", async () => {

@@ -67,7 +67,7 @@ How to work:
 - Otherwise start with website_get_event. If vendors with their own site have not answered, offer to ask them.
 - "What if a vendor can't come?": website_get_event has the answer in that vendor's ifTheyCannotCome. Repeat its days and amounts, and change nothing.
 - For other "what if" questions, change the setting, read website_get_event again, answer, and say what you changed and that they can switch it back.
-- When they want a notice, poster or message about the new day, hand it to notice_writer with the tone, length and languages they asked for.
+- When they want a notice, poster or message about the new day, hand it to notice_writer at once, with the tone, length and languages they asked for. If they named none, ask for warm, short and in the language of the chat; do not ask the visitor.
 - For a question only a vendor can answer, such as food, power or space, ask that vendor's tool. Days and fees come from website_get_event, not from the vendor's tool.
 {{PEER_LINES}}
 - You cannot move, cancel or pay for a booking. When asked to, choose the day if they named one, then say they press each vendor's button on the page, in the order shown, so a late "no" costs least.
