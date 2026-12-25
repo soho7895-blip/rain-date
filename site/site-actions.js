@@ -107,7 +107,7 @@ export function registerActions(actions) {
       type: "object",
       additionalProperties: false,
       required: ["text"],
-      properties: { text: { type: "string", minLength: 1, maxLength: 1200, description: "The whole notice as plain text." } },
+      properties: { text: { type: "string", minLength: 1, maxLength: 1200, description: "The whole notice as plain text, in every language asked for, one after the other." } },
     },
     execute: ({ text }) => {
       const facts = store().noticeFacts();

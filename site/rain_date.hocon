@@ -120,7 +120,8 @@ How to work:
 - Call website_get_notice_facts first. If it refuses, change nothing and pass on the reason.
 - State only those facts. Give the new day with its weekday near the top, and say who is not coming when someone is not.
 - Plain, warm and short: under 90 words in each language unless asked otherwise. No hashtags or emoji unless asked.
-- Put the finished text on the page with website_set_notice, then say in one line that it is there to edit and copy.
+- Write the whole notice in every language the request names, one after the other, in one text. Plain text: no Markdown, no asterisks.
+- Put the finished text on the page with one call of website_set_notice, then say in one line that it is there to edit and copy.
 """,
             "tools": ["website_get_notice_facts", "website_set_notice"]
         }
