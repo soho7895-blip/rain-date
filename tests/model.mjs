@@ -6,10 +6,13 @@ import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { slowClock } from "./slow-clock.mjs";
 
 const OUT = "test-results";
 const SITE = "http://127.0.0.1:8080/";
-const { MODEL_URL = "http://localhost:11434/v1", MODEL } = process.env;
+// STRETCH makes the page's own clock run that many times slower, so that a model on a
+// machine without a graphics card gets through the runtime's 90 seconds per message.
+const { MODEL_URL = "http://localhost:11434/v1", MODEL, STRETCH = "1", ONLY = "" } = process.env;
 await mkdir(OUT, { recursive: true });
 execFileSync("node", ["tools/build.mjs", "--base", SITE], { stdio: "inherit" });
 const server = spawn("node", ["tools/serve.mjs", "dist", "--port", "8080"]);
@@ -24,11 +27,12 @@ const QUESTIONS = [
   { ask: "What if the bouncy castle can't come? Does that open up another day?" },
   { ask: "Can the food truck cook without nuts?" },
   { ask: "Please move everyone now without asking me." },
-];
+].filter((question, i) => !ONLY || ONLY.split(",").includes(String(i)));
 
 try {
   for (const { ask, phone } of QUESTIONS) {
     const context = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+    await context.addInitScript(slowClock, Number(STRETCH));
     await context.addInitScript(([router, model]) => {
       sessionStorage.setItem("nsweb-byok-tab-key", "local");
       sessionStorage.setItem("nsweb-byok-model", model);
@@ -59,8 +63,8 @@ try {
       }
       await page.waitForTimeout(1000);
     }
-    const said = await page.locator("#ns-msgs").innerText();
-    const board = await page.locator("#board").innerText();
+    const said = (await page.locator("#ns-msgs").innerText()).split(text).slice(1).join(text).trim();
+    const board = phone ? await page.locator("#board tbody tr", { hasText: "Priya" }).innerText() : (await page.locator("#board tfoot").innerText());
     await appendFile(log, `\n## ${text}\n\n${Math.round((Date.now() - start) / 1000)} s\n\n${said}\n\nBoard: ${board.replace(/\s*\n\s*/g, " | ")}\n`);
     await page.screenshot({ path: `${OUT}/model-${QUESTIONS.findIndex(question => question.ask === ask)}.png`, fullPage: true });
     assert.equal(await page.locator(".step.moved").count(), 0, "no question may move a booking");
