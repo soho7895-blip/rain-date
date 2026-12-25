@@ -153,7 +153,7 @@ export class View {
     const head = date && ($("#board .day.chosen") || $("#board .day.best"));
     if (!head) return;
     const names = $("#board .corner").offsetWidth;
-    $(".scroll").scrollTo?.({ left: head.offsetLeft - names - 14, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    $(".scroll").scrollLeft = head.offsetLeft - names - 14;
   }
 
   /** A day's column head, with its rain drawn from the forecast. */

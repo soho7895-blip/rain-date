@@ -129,6 +129,8 @@ try {
   // Phones.
   const phone = await open({ width: 390, height: 844 });
   await ask(phone);
+  const best = await phone.locator("#board .day.best").boundingBox();
+  assert.ok(best.x > 0 && best.x + best.width < 390, "the best day is in view");
   await shot(phone, "phone-size", { fullPage: true });
   await checkAccess(phone, "phone size");
   assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth), 390, "the page itself never scrolls sideways");
