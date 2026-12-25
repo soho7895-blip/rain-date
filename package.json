@@ -1,0 +1,17 @@
+{
+  "name": "rain-date",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Move the whole outdoor event, or none of it.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:local": "node tools/build.mjs --base http://127.0.0.1:8080/",
+    "start": "npm run build:local && node tools/serve.mjs dist --port 8080",
+    "test": "npm run build:local && node --test \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "permit",
+  "network": "tannery_ward_permits",
+  "name": "Tannery Ward Street Desk",
+  "trade": "Road closure permits",
+  "about": "The ward office that closes your street to cars for a day, and opens it again.",
+  "phone": "555 0100",
+  "email": "streets@tanneryward.example",
+  "color": "#3f4a54",
+  "codePrefix": "TW",
+  "facts": [
+    "The street closes from 10 am to 8 pm. A lane of 3.7 metres must stay clear for fire engines.",
+    "Tell every household on the street about a new day at least 3 days before it.",
+    "A closure is not a noise permit. Music without amplifiers needs none."
+  ],
+  "bookings": [
+    { "ref": "TW-0093", "what": "Closure of Tannery Row, 10 am to 8 pm", "date": "demo", "priceCents": 6000, "paidCents": 6000 }
+  ],
+  "calendar": {
+    "minNoticeDays": 5,
+    "minNoticeText": "Closures need 5 days' notice",
+    "closedWeekdays": [3],
+    "closedText": "No closures on Wednesdays, market day",
+    "taken": []
+  },
+  "fees": {
+    "move": [
+      { "noticeDays": 0, "cents": 2500, "text": "A new date means a new permit, $25." }
+    ],
+    "cancel": [
+      { "noticeDays": 0, "cents": 6000, "text": "The $60 permit fee is not refunded." }
+    ],
+    "undo": { "cents": 2500, "minutes": 2880, "text": "Going back means another new permit, $25, within 48 hours." }
+  }
+}

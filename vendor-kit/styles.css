@@ -1,0 +1,51 @@
+@import url("base.css");
+:root { --brand: #22343f; --ink: #1d2a33; --soft: #54636d; --line: #ccd5da; --wash: #f3f6f7; }
+body { background: #fff; color: var(--ink); }
+main, .sign > div, footer { width: min(980px, 100% - 40px); margin-inline: auto; }
+.sign { background: var(--brand); color: #fff; padding: 56px 0 50px; }
+.sign h1 { font-size: clamp(38px, 7vw, 78px); font-stretch: 86%; font-weight: 800; margin: 8px 0 16px; }
+.trade { font-weight: 650; }
+.about { font-size: 20px; max-width: 46ch; }
+.contact { margin-top: 20px; font-weight: 650; }
+.contact span { margin-left: 18px; font-weight: 450; }
+h2 { font-size: 28px; margin-bottom: 14px; }
+main > * { margin-top: 48px; }
+label { font-weight: 600; font-size: 15px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+input { border: 1.5px solid #87959d; border-radius: 8px; padding: 10px 12px; width: 200px; }
+button { border: 1.5px solid var(--ink); border-radius: 8px; padding: 10px 16px; background: #fff; font-weight: 600; }
+button:hover { background: var(--wash); }
+.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.primary:hover { background: color-mix(in srgb, var(--brand) 86%, #000); }
+#booking { margin-top: 22px; }
+#booking > * + * { margin-top: 12px; }
+.days { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+.days > * { text-align: left; font-size: 14px; font-weight: 450; padding: 10px 12px; border-radius: 8px; line-height: 1.3; }
+.days b { display: block; font-size: 15px; }
+.days button { border-color: var(--brand); }
+.taken { background: var(--wash); color: var(--soft); }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 36px 56px; }
+.columns ul { padding: 0; list-style: none; }
+.columns li { border-top: 1px solid var(--line); padding: 11px 0; }
+.fine { font-size: 14.5px; color: var(--soft); max-width: 70ch; }
+.assistant .fine { margin-bottom: 10px; }
+#agent-app {
+  --ns-font: Archivo, sans-serif;
+  --ns-bg: #ffffff; --ns-fg: #1d2a33; --ns-primary: var(--brand); --ns-accent: var(--brand);
+  --ns-border: #ccd5da; --ns-panelbg: #f3f6f7; --ns-msgbg: #f3f6f7; --ns-muted: #54636d;
+}
+footer { margin-top: 70px; padding: 22px 0 40px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--soft); }
+footer a { color: inherit; }
+
+/* The small window a planner opens */
+.window { background: #fff; }
+.window-head { background: var(--brand); color: #fff; font-weight: 750; font-size: 21px; padding: 18px 26px; }
+.panel { width: auto; margin: 0; padding: 26px; }
+.panel h1, #booking h1 { font-size: 31px; margin: 6px 0 18px; outline: none; }
+dl { display: grid; grid-template-columns: 92px 1fr; gap: 10px 16px; margin: 0 0 18px; }
+dt { color: var(--soft); }
+dd { margin: 0; }
+.strong { font-weight: 700; }
+.panel .row { margin-top: 22px; }
+.rehearse { margin-top: 30px; padding-top: 14px; border-top: 1px dashed #87959d; font-size: 14.5px; color: var(--soft); }
+.link { border: 0; padding: 0; background: none; font: inherit; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }

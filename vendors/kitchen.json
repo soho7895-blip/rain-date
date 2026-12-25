@@ -1,0 +1,39 @@
+{
+  "id": "kitchen",
+  "network": "copper_kettle_kitchen",
+  "name": "Copper Kettle Kitchen",
+  "trade": "Food truck",
+  "about": "Flatbreads, slow-cooked beans and a very large kettle, served from a converted horsebox.",
+  "phone": "555 0177",
+  "email": "hello@copperkettle.example",
+  "color": "#9a4a12",
+  "codePrefix": "CK",
+  "facts": [
+    "We feed about 120 people an hour.",
+    "Half the menu is vegan. We can cook without nuts or gluten if you tell us two days ahead.",
+    "We bring our own power and water, and need a flat space of 7 by 4 metres."
+  ],
+  "bookings": [
+    { "ref": "CK-318", "what": "Food truck for 150 people, noon to 5 pm", "date": "demo", "priceCents": 40000, "paidCents": 20000 }
+  ],
+  "calendar": {
+    "minNoticeDays": 3,
+    "minNoticeText": "We shop 3 days ahead",
+    "closedWeekdays": [1, 2],
+    "closedText": "Closed Mondays and Tuesdays",
+    "taken": [
+      { "day": 6, "why": "At the Friday night market" },
+      { "day": 15, "why": "Cooking at a farm open day" }
+    ]
+  },
+  "fees": {
+    "move": [
+      { "noticeDays": 0, "cents": 3500, "text": "Moving costs $35, for the shopping we have already done." }
+    ],
+    "cancel": [
+      { "noticeDays": 14, "cents": 5000, "text": "Cancelling with 14 days' notice costs $50." },
+      { "noticeDays": 0, "cents": 20000, "text": "Cancelling with less than 14 days' notice costs the $200 deposit." }
+    ],
+    "undo": { "cents": 0, "minutes": 120, "text": "Going back to the old day is free for 2 hours." }
+  }
+}

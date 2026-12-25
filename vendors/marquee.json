@@ -1,0 +1,40 @@
+{
+  "id": "marquee",
+  "network": "bellwether_marquees",
+  "name": "Bellwether Marquees",
+  "trade": "Tents, tables and trestles",
+  "about": "We put up tents for street parties, fetes and weddings, and take them down again before breakfast.",
+  "phone": "555 0141",
+  "email": "yard@bellwether.example",
+  "color": "#1f4e8c",
+  "codePrefix": "BW",
+  "facts": [
+    "A crew of four needs two hours to put up two tents, and one hour to take them down.",
+    "Tents need five metres of clear ground on each side for the guy ropes, or water weights on tarmac.",
+    "Side walls keep rain off, and we bring them at no extra cost if you ask the day before."
+  ],
+  "bookings": [
+    { "ref": "BW-2041", "what": "Two 6 x 12 m tents, 20 trestle tables", "date": "demo", "priceCents": 62000, "paidCents": 31000 }
+  ],
+  "calendar": {
+    "minNoticeDays": 2,
+    "minNoticeText": "We need 2 days' notice",
+    "closedWeekdays": [],
+    "closedText": "",
+    "taken": [
+      { "day": 1, "why": "Tents still drying" },
+      { "day": 13, "why": "All tents out at a wedding" }
+    ]
+  },
+  "fees": {
+    "move": [
+      { "noticeDays": 3, "cents": 0, "text": "Moving is free with 3 days' notice." },
+      { "noticeDays": 0, "cents": 4500, "text": "Moving with less than 3 days' notice costs $45." }
+    ],
+    "cancel": [
+      { "noticeDays": 14, "cents": 0, "text": "Cancelling is free with 14 days' notice." },
+      { "noticeDays": 0, "cents": 31000, "text": "Cancelling with less than 14 days' notice costs the $310 deposit." }
+    ],
+    "undo": { "cents": 0, "minutes": 1440, "text": "Going back to the old day is free for 24 hours." }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "bounce",
+  "network": "bounceworks",
+  "name": "Bounceworks",
+  "trade": "Bouncy castles",
+  "about": "One castle, one obstacle course, one very patient attendant.",
+  "phone": "555 0163",
+  "email": "jump@bounceworks.example",
+  "color": "#0f6b5c",
+  "codePrefix": "BO",
+  "facts": [
+    "An attendant stays with the castle the whole time.",
+    "The castle holds 12 children at once, aged 3 to 12.",
+    "We need one 13 amp socket within 25 metres, or we bring a generator for $30."
+  ],
+  "bookings": [
+    { "ref": "BO-5512", "what": "Castle and attendant, noon to 5 pm", "date": "demo", "priceCents": 19000, "paidCents": 9500 }
+  ],
+  "limits": { "maxGustMph": 24, "text": "We do not set up when gusts above 24 mph are forecast." },
+  "calendar": {
+    "minNoticeDays": 1,
+    "minNoticeText": "We need a day's notice",
+    "closedWeekdays": [3],
+    "closedText": "Closed Wednesdays",
+    "taken": []
+  },
+  "fees": {
+    "move": [
+      { "noticeDays": 0, "cents": 2000, "text": "Moving costs $20." }
+    ],
+    "cancel": [
+      { "noticeDays": 0, "cents": 9500, "text": "Cancelling costs the $95 deposit." }
+    ],
+    "undo": { "cents": 0, "minutes": 720, "text": "Going back to the old day is free for 12 hours." }
+  }
+}

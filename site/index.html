@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rain Date: move the whole event, or none of it</title>
+    <meta name="description" content="When rain threatens your street party, fete or wedding, Rain Date asks every vendor's own site which day works, and moves all the bookings together, or none of them.">
+    <meta name="theme-color" content="#22343f">
+    <meta property="og:title" content="Rain Date">
+    <meta property="og:description" content="Move the whole event, or none of it.">
+    <meta property="og:image" content="{{BASE}}social.png">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="agent-manifest" href="agent-manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#board">Skip to the board</a>
+    <header class="top">
+      <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="favicon.svg#mark"></use></svg>Rain Date</a>
+      <nav aria-label="Page">
+        <a href="#assistant">Ask the assistant</a>
+        <a href="#vendors">The vendors</a>
+        <a href="{{REPO}}">Source</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="headline">
+        <p class="event"><strong id="event-name">Tannery Row street party</strong> <span id="event-facts"></span></p>
+        <h1 id="headline">Loading the forecast…</h1>
+        <p id="lede" class="lede"></p>
+        <div id="main-action" class="main-action"></div>
+        <p id="say" class="say" role="status"></p>
+        <p id="forecast-source" class="fine"></p>
+      </section>
+
+      <section class="board-area" aria-label="Days and vendors">
+        <div class="scroll" tabindex="0" role="group" aria-label="The board scrolls sideways">
+          <table id="board"></table>
+        </div>
+        <div id="controls" class="controls"></div>
+        <p class="set-up">
+          <button id="own-event" class="link" type="button">Plan your own event</button>
+          <button id="add-vendor" class="link" type="button">Add a vendor</button>
+          <button id="start-again" class="link" type="button">Reset the example</button>
+        </p>
+      </section>
+
+      <section id="plan" class="plan" aria-label="The move" hidden></section>
+
+      <section id="notice" class="notice" aria-labelledby="notice-title" hidden>
+        <h2 id="notice-title">Tell the neighbours</h2>
+        <label for="notice-text">A notice you can edit. The assistant can rewrite it for a poster, a group chat or another language.</label>
+        <textarea id="notice-text" rows="8"></textarea>
+        <button id="copy-notice" type="button">Copy the notice</button>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <div class="assistant-intro">
+          <h2 id="assistant-heading">Ask the assistant</h2>
+          <p>Paste a vendor's rambling text message and it fills in the board. Ask what changes if the band drops out. Ask the food truck about nuts. It asks each vendor's own agent when the answer is theirs to give.</p>
+          <p>It cannot move a booking. Only you can, in the vendor's own window.</p>
+          <p class="fine">Your messages and this page's data go to the AI provider you choose below, on your own key. Everything above works without one.</p>
+          <p id="assistant-status" class="fine" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page.</p>
+        </div>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <section id="vendors" class="vendors" aria-labelledby="vendors-title">
+        <h2 id="vendors-title">Five vendors, five sites</h2>
+        <p>Each vendor in the example runs its own agentic site, with its own calendar, fees and rules. They are made up, but they behave like the real thing: open one and look up its booking.</p>
+        <ul>{{DESK_LINKS}}</ul>
+        <p>Run a small business that takes bookings? <a href="{{REPO}}/blob/main/docs/vendor-kit.md">One settings file gives you a site like these</a>, and any planner can ask it.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Rain Date is open source under the Apache License 2.0. Forecast data by <a href="https://open-meteo.com/">Open-Meteo.com</a>. The example event, street and vendors are fictional, and no money changes hands.</p>
+    </footer>
+  </body>
+</html>

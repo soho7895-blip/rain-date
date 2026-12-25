@@ -1,0 +1,38 @@
+{
+  "id": "band",
+  "network": "low_tide_five",
+  "name": "The Low Tide Five",
+  "trade": "Brass band",
+  "about": "Five players, no amplifiers, and a repertoire that starts at sea shanties and ends at disco.",
+  "phone": "555 0126",
+  "email": "bookings@lowtidefive.example",
+  "color": "#5b2a6e",
+  "codePrefix": "LT",
+  "facts": [
+    "We play two sets of 45 minutes and need no power.",
+    "We can walk at the front of a parade.",
+    "Light drizzle is fine under a tent. Brass and heavy rain do not mix."
+  ],
+  "bookings": [
+    { "ref": "LT-77", "what": "Two sets, 2 pm and 4 pm", "date": "demo", "priceCents": 45000, "paidCents": 0 }
+  ],
+  "calendar": {
+    "minNoticeDays": 1,
+    "minNoticeText": "We need a day's notice",
+    "closedWeekdays": [],
+    "closedText": "",
+    "taken": [
+      { "day": 1, "why": "Playing at the harbour" },
+      { "day": 7, "why": "Playing at a wedding" }
+    ]
+  },
+  "fees": {
+    "move": [
+      { "noticeDays": 0, "cents": 0, "text": "Moving is free." }
+    ],
+    "cancel": [
+      { "noticeDays": 0, "cents": 22500, "text": "Cancelling costs half the fee, $225." }
+    ],
+    "undo": { "cents": 15000, "minutes": 1440, "text": "Going back costs $150 within 24 hours, because we turn other work down for your new day." }
+  }
+}
