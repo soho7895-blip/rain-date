@@ -19,6 +19,11 @@ jobs:
       - run: npm ci
       - name: Move the example event, and read a real forecast
         run: node tests/live.mjs
+      - name: The same in the engines of Safari and Firefox
+        if: always()
+        run: |
+          npx playwright install --with-deps webkit firefox
+          BROWSERS=webkit,firefox node tests/live.mjs
       - uses: actions/checkout@v7
         if: always()
         with:

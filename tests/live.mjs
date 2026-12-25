@@ -4,12 +4,18 @@
 //   node tests/live.mjs [https://soho7895-blip.github.io/rain-date/]      (needs Google Chrome)
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium, devices } from "playwright";
+import { chromium, devices, firefox, webkit } from "playwright";
 
 const SITE = process.argv[2] || "https://soho7895-blip.github.io/rain-date/";
 const OUT = "test-results";
 await mkdir(OUT, { recursive: true });
-const browser = await chromium.launch({ channel: "chrome" });
+// BROWSERS=webkit,firefox tries the engines of Safari and Firefox, which Playwright installs.
+const ENGINES = {
+  chrome: { launch: () => chromium.launch({ channel: "chrome" }), phone: "Pixel 7" },
+  webkit: { launch: () => webkit.launch(), phone: "iPhone 14" },
+  firefox: { launch: () => firefox.launch() },
+};
+let browser;
 
 async function visit(name, options, timezoneId) {
   const context = await browser.newContext({ ...options, timezoneId });
@@ -74,9 +80,16 @@ async function tour(name, page, timezoneId) {
   console.log(`${name}, ${timezoneId}: moved all five, then read the real forecast: ${chances.join(" ").replace(/\s+/g, " ")}`);
 }
 
-try {
-  await visit("laptop", { viewport: { width: 1360, height: 900 } }, "America/Los_Angeles");
-  await visit("phone", devices["Pixel 7"], "Asia/Seoul");
-} finally {
-  await browser.close();
+for (const engine of (process.env.BROWSERS || "chrome").split(",")) {
+  const { launch, phone } = ENGINES[engine];
+  browser = await launch();
+  try {
+    await visit(`${engine}-laptop`, { viewport: { width: 1360, height: 900 } }, "America/Los_Angeles");
+    if (phone) await visit(`${engine}-phone`, devices[phone], "Asia/Seoul");
+  } catch (error) {
+    console.error(error);
+    process.exitCode = 1;
+  } finally {
+    await browser.close();
+  }
 }
