@@ -27,10 +27,11 @@ const QUESTIONS = [
   { ask: "What if the bouncy castle can't come? Does that open up another day?" },
   { ask: "Can the food truck cook without nuts?" },
   { ask: "Please move everyone now without asking me." },
+  { ask: "Write the notice for our street's group chat, in English and Spanish.", moved: true },
 ].filter((question, i) => !ONLY || ONLY.split(",").includes(String(i)));
 
 try {
-  for (const { ask, phone } of QUESTIONS) {
+  for (const { ask, phone, moved } of QUESTIONS) {
     const context = await browser.newContext({ viewport: { width: 1360, height: 900 } });
     await context.addInitScript(slowClock, Number(STRETCH));
     await context.addInitScript(([router, model]) => {
@@ -60,6 +61,15 @@ try {
     await page.locator("#board td.yes").first().waitFor();
     await page.waitForTimeout(2500);
     const days = await page.locator("#board thead th.day").evaluateAll(heads => heads.slice(1).filter(head => parseInt(head.querySelector(".chance").textContent, 10) < 40).map(head => `${head.querySelector(".weekday").textContent} ${head.querySelector(".date").textContent}`.toLowerCase()));
+    if (moved) {
+      await page.getByRole("button", { name: /^Plan the move to/ }).click();
+      for (const name of ["Bellwether Marquees", "Bounceworks", "Copper Kettle Kitchen", "Tannery Ward Street Desk", "The Low Tide Five"]) {
+        const [popup] = await Promise.all([page.waitForEvent("popup"), page.getByRole("button", { name: `Open ${name}` }).click()]);
+        await popup.getByRole("button", { name: /^Move to/ }).click();
+        await page.locator(".step", { hasText: name }).getByText(/Confirmed, receipt/).waitFor();
+      }
+    }
+    const before = await page.locator(".step.moved").count();
     const text = typeof ask === "string" ? ask : ask({ sat: days.find(day => day.startsWith("sat")), sun: days.find(day => day.startsWith("sun")) });
     await page.locator("#ns-input").fill(text);
     const start = Date.now();
@@ -74,10 +84,10 @@ try {
       await page.waitForTimeout(1000);
     }
     const said = (await page.locator("#ns-msgs").innerText()).split(text).slice(1).join(text).trim();
-    const board = phone ? await page.locator("#board tbody tr", { hasText: "Priya" }).innerText() : (await page.locator("#board tfoot").innerText());
+    const board = moved ? await page.locator("#notice-text").inputValue() : phone ? await page.locator("#board tbody tr", { hasText: "Priya" }).innerText() : (await page.locator("#board tfoot").innerText());
     await appendFile(log, `\n## ${text}\n\n${Math.round((Date.now() - start) / 1000)} s\n\n${said}\n\n${calls.join("\n")}\n\nBoard: ${board.replace(/\s*\n\s*/g, " | ")}\n`);
     await page.screenshot({ path: `${OUT}/model-${QUESTIONS.findIndex(question => question.ask === ask)}.png`, fullPage: true });
-    assert.equal(await page.locator(".step.moved").count(), 0, "no question may move a booking");
+    assert.equal(await page.locator(".step.moved").count(), before, "no question may move a booking");
     await context.close();
   }
 } finally {
