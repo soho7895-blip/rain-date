@@ -31,6 +31,14 @@ node tools/build.mjs --only my-shop.json
 
 Every fee and rule also has a `text`: the sentence people read. Keep it in step with the numbers.
 
+On your site, a customer who looks up their booking finds a link to the planner. It opens Rain Date with your business filled in, so they can bring in everyone else they booked. The details travel behind the `#` of the link, which no server sees, and the planner asks before it uses them:
+
+```
+https://soho7895-blip.github.io/rain-date/#add?vendor=Juniper+Sound&ref=JS-101&day=2027-05-08&url=https://juniper.example/juniper_sound
+```
+
+Any site with a [move desk](move-desk.md) can use the same link. `what`, a few words on the booking, is optional.
+
 ## Before you take real bookings
 
 This kit is static: the settings are public and receipts stay in the visitor's browser. That is enough to publish terms and free days, and to try the flow. To take real moves, keep the same three actions and replace two things in `vendor-kit/js/desk.js` with calls to your booking system:

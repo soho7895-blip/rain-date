@@ -169,6 +169,8 @@ try {
   await customer.getByRole("button", { name: /^Plan the move to/ }).click({ timeout: 20000 });
   await inWindow(customer, customer.getByRole("button", { name: "Open Juniper Sound" }), win => win.getByRole("button", { name: /^Move to/ }).click());
   await step(customer, "Juniper Sound").getByText(/Confirmed, receipt JS-/).waitFor();
+  await customer.getByText("Only Juniper Sound has to move.").waitFor();
+  assert.equal(await customer.getByText("Too wet").count(), 0, "no forecast is not a wet forecast");
   await shot(customer, "made-moved", { fullPage: true });
   await maker.setViewportSize({ width: 390, height: 844 });
   await shot(maker, "make-phone", { fullPage: true });

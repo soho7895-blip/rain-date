@@ -49,3 +49,4 @@ dd { margin: 0; }
 .panel .row { margin-top: 22px; }
 .rehearse { margin-top: 30px; padding-top: 14px; border-top: 1px dashed #87959d; font-size: 14.5px; color: var(--soft); }
 .link { border: 0; padding: 0; background: none; font: inherit; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+#booking a { color: inherit; font-weight: 600; text-underline-offset: 3px; }

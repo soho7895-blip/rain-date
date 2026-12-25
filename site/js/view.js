@@ -197,7 +197,7 @@ export class View {
   }
 
   verdict(day, chosen, locked) {
-    if (day.isNow) return h("td", { class: "cell verdict now" }, h("span", {}, day.sky === "dry" ? "Stay put" : "Too wet"));
+    if (day.isNow) return h("td", { class: "cell verdict now" }, h("span", {}, { dry: "Stay put", unknown: "No forecast" }[day.sky] || "Too wet"));
     if (day.verdict === "waiting") return h("td", { class: "cell verdict waiting" }, h("span", {}, "Waiting"));
     if (day.verdict === "no") {
       const wet = day.sky === "wet" || day.sky === "chancy";
@@ -247,6 +247,7 @@ export class View {
   // ---- The plan: who to ask, in which order, and the way back ----
 
   drawPlan() {
+    $("#start-again").textContent = this.store.state.event.example ? "Reset the example" : "Go back to the example";
     const box = $("#plan");
     const { event, run, chosen } = this.store.state;
     box.hidden = !run;
@@ -258,6 +259,7 @@ export class View {
     const last = this.store.booking(run.order.at(-1));
     const why = worst.stuck.length
       ? `${list(worst.stuck.map(id => this.store.booking(id).name))} did not say they can go back. Ring them before you start.`
+      : run.order.length === 1 ? `Only ${last.name} has to move. If they say no, nothing has changed.`
       : `Whoever charges most to go back is asked last. If ${last.name} says no at the very end, taking everyone else back costs ${money(worst.cents)}.`;
     box.replaceChildren(...[
       h("h2", {}, status === "undone" ? "Everyone is back" : `${status === "done" ? "Moved" : "Moving"} to ${longDate(chosen)}`),
