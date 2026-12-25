@@ -302,7 +302,7 @@ export class EventStore extends EventTarget {
       ok: true,
       days: days.map(date => (freeDays.includes(date) || date === this.state.event.date
         ? { date, free: true, feeCents: date === this.state.event.date ? 0 : moveFeeCents }
-        : { date, free: false, reason: "Said no" })),
+        : { date, free: false, reason: "Not offered" })),
       moveTerms: moveFeeCents ? `They charge ${money(moveFeeCents)} to move.` : "They move for free.",
       undo: { feeCents: undoFeeCents, minutes: 0, text: undoFeeCents === null ? "They did not say if they could go back." : `Going back costs ${money(undoFeeCents)}.` },
       cancel: { feeCents: cancelFeeCents, text: cancelFeeCents ? `Cancelling costs ${money(cancelFeeCents)}.` : "No fee for cancelling." },
@@ -336,7 +336,7 @@ export class EventStore extends EventTarget {
     }
     const id = `mv-${crypto.randomUUID().slice(0, 8)}`;
     this.set({ chosen: date, run: startRun({ id, toDate: date, order: plan.order }) });
-    return { ok: true, day: longDate(date), fees: money(plan.costCents), order: plan.order.map(step => this.booking(step).name) };
+    return { ok: true, day: longDate(date), fees: money(plan.costCents), order: plan.order.map(step => this.booking(step).name), next: "Nothing has moved. The visitor confirms each vendor with the buttons on the page." };
   }
 
   unchoose() {
