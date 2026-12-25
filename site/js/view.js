@@ -146,13 +146,14 @@ export class View {
   dayHead(day, best, chosen) {
     const { weather } = day;
     return h("th", { scope: "col", class: `day ${day.sky}${best ? " best" : ""}${chosen ? " chosen" : ""}` },
+      h("div", { class: "day-in" },
       weather ? this.rain(weather) : null,
       day.isNow ? h("span", { class: "tag" }, "Booked day") : best && !chosen ? h("span", { class: "tag" }, "Best day") : null,
       h("span", { class: "weekday" }, weekdayName(day.date).slice(0, 3)),
       h("span", { class: "date" }, String(Number(day.date.slice(8)))),
       h("span", { class: "month" }, shortDate(day.date).split(" ")[2]),
       h("span", { class: "chance" }, weather ? `${weather.chance}% rain` : "No forecast yet"),
-      h("span", { class: "gust" }, weather ? `gusts ${weather.gustMph} mph` : ""),
+      h("span", { class: "gust" }, weather ? `gusts ${weather.gustMph} mph` : "")),
     );
   }
 
@@ -174,10 +175,11 @@ export class View {
   }
 
   cell(day, cell, booking) {
+    const picked = day.date === this.store.state.chosen ? " picked" : "";
     if (day.isNow) return h("td", { class: "cell now" }, h("span", {}, "Booked"));
     if (cell.state === "waiting") return h("td", { class: "cell waiting" }, h("span", { class: "sr" }, "Not asked yet"), "?");
-    if (cell.state === "yes") return h("td", { class: "cell yes" }, h("b", {}, "Yes"), h("span", {}, cell.feeCents ? money(cell.feeCents) : "Free"));
-    return h("td", { class: `cell no${booking.must ? "" : " spare"}` }, h("b", {}, "No"), h("span", {}, cell.reason));
+    if (cell.state === "yes") return h("td", { class: `cell yes${picked}` }, h("b", {}, "Yes"), h("span", {}, cell.feeCents ? money(cell.feeCents) : "Free"));
+    return h("td", { class: `cell no${booking.must ? "" : " spare"}${picked}` }, h("b", {}, "No"), h("span", {}, cell.reason));
   }
 
   verdict(day, chosen, locked) {
@@ -188,7 +190,7 @@ export class View {
       return h("td", { class: "cell verdict no" }, h("span", {}, wet ? "Too wet" : `${plural(day.blockers.length, "vendor")} can't`));
     }
     const label = `${money(day.costCents)}${day.verdict === "without" ? `, without ${plural(day.without.length, "vendor")}` : ""}`;
-    return h("td", { class: "cell verdict ok" },
+    return h("td", { class: `cell verdict ok${chosen ? " picked" : ""}` },
       h("b", {}, label),
       h("button", { class: chosen ? "chosen" : "", disabled: locked, "aria-pressed": String(chosen), "data-key": `pick-${day.date}`, onclick: () => (chosen ? this.report(this.store.unchoose()) : this.pick(day.date)) }, chosen ? "Chosen" : "Choose"));
   }
@@ -239,7 +241,7 @@ export class View {
       ? `${list(worst.stuck.map(id => this.store.booking(id).name))} did not say they can go back. Ring them before you start.`
       : `Whoever charges most to go back is asked last. If ${last.name} says no at the very end, taking everyone else back costs ${money(worst.cents)}.`;
     box.replaceChildren(...[
-      h("h2", {}, `Moving to ${longDate(chosen)}`),
+      h("h2", {}, status === "undone" ? "Everyone is back" : `${status === "done" ? "Moved" : "Moving"} to ${longDate(chosen)}`),
       h("div", { class: "sums" },
         h("p", {}, h("b", {}, money(plan?.costCents ?? this.store.spentCents())), " to move"),
         h("p", {}, h("b", {}, money(off)), " to call it off"),

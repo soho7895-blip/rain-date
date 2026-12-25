@@ -12,6 +12,8 @@
     "test": "npm run build:local && node --test \"tests/*.test.mjs\""
   },
   "devDependencies": {
-    "jsdom": "26.1.0"
+    "axe-core": "^4.14.1",
+    "jsdom": "26.1.0",
+    "playwright": "^1.63.0"
   }
 }
