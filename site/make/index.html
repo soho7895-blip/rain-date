@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Make your own desk: Rain Date</title>
+    <meta name="description" content="Fill in one form and download a complete agentic website for your business: your terms, your free days and an assistant that answers for you.">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="make.css">
+    <script type="module" src="make.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="../">Rain Date</a>
+      <nav aria-label="Pages"><a href="../">The planner</a><a href="../desks/band/">An example desk</a></nav>
+    </header>
+    <main>
+      <div class="hero">
+        <h1>Make your own desk.</h1>
+        <p class="lede">Do people book you for a day? Fill this in and download a website that shows your terms, says which days are free, and answers planners like Rain Date for you.</p>
+        <p class="fine">What you type stays in this browser until you put the site online yourself. No account, no AI key.</p>
+      </div>
+      <div class="maker">
+        <form id="desk-form" novalidate>
+          <fieldset>
+            <legend>Your business</legend>
+            <label>Name <input name="name" maxlength="60" required autocomplete="organization"></label>
+            <label>What you do <input name="trade" maxlength="60" required placeholder="Marquee hire" autocomplete="off"></label>
+            <label>One sentence about you <textarea name="about" rows="2" maxlength="200" required></textarea></label>
+            <div class="pair">
+              <label>Phone <input name="phone" maxlength="40" autocomplete="tel"></label>
+              <label>Email <input name="email" type="email" maxlength="80" autocomplete="email"></label>
+            </div>
+            <label class="inline">Your colour <input name="color" type="color" value="#1f5c4d"></label>
+            <label>Good to know, one fact per line <textarea name="facts" rows="4" placeholder="We need a flat patch of grass, 6 by 12 metres.&#10;We bring our own power."></textarea></label>
+          </fieldset>
+          <fieldset>
+            <legend>Your calendar</legend>
+            <div role="group" aria-labelledby="closed-label"><p id="closed-label" class="label">Days you never work</p><div id="closed" class="chips"></div></div>
+            <label class="inline">Notice you need, in days <input name="minNotice" type="number" min="0" max="365" step="1" value="1"></label>
+            <p class="label">Days that are taken</p>
+            <div id="taken"></div>
+            <button type="button" id="add-taken">Add a taken day</button>
+          </fieldset>
+          <fieldset>
+            <legend>If plans change</legend>
+            <p class="fine">Planners read these numbers. The sentences on your site are written from them.</p>
+            <div class="pair">
+              <label>Moving costs, in dollars <input name="moveFee" type="number" min="0" step="any" value="0"></label>
+              <label>Free up to this many days before <input name="moveFree" type="number" min="0" step="1" value="0"></label>
+            </div>
+            <div class="pair">
+              <label>Cancelling costs, in dollars <input name="cancelFee" type="number" min="0" step="any" value="0"></label>
+              <label>Free up to this many days before <input name="cancelFree" type="number" min="0" step="1" value="0"></label>
+            </div>
+            <label>After a move, can they go back to the old day?
+              <select name="undo"><option value="free">Yes, for free</option><option value="fee">Yes, for a fee</option><option value="never">No</option></select></label>
+            <div class="pair" id="undo-terms">
+              <label>For how many hours <input name="undoHours" type="number" min="0" step="1" value="24"></label>
+              <label id="undo-fee">Fee, in dollars <input name="undoFee" type="number" min="0" step="any" value="0"></label>
+            </div>
+            <label class="inline">Strongest gusts you work in, in mph. Leave at 0 for no limit <input name="maxGust" type="number" min="0" max="200" step="1" value="0"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Bookings people can move</legend>
+            <p class="fine">Leave out customers' names: everyone can read this file.</p>
+            <div id="bookings"></div>
+            <button type="button" id="add-booking">Add a booking</button>
+          </fieldset>
+          <p id="problem" class="problem" role="alert"></p>
+          <div class="row">
+            <button class="primary" id="download">Download my site</button>
+            <button type="button" class="link" id="fill-example">Fill in an example</button>
+            <button type="button" class="link" id="clear">Clear the form</button>
+          </div>
+        </form>
+        <aside class="preview" aria-labelledby="preview-title">
+          <h2 id="preview-title">What a planner will hear</h2>
+          <div id="preview"></div>
+        </aside>
+      </div>
+      <section id="done" class="done" hidden aria-labelledby="done-title">
+        <h2 id="done-title" tabindex="-1">Your site is in your downloads</h2>
+        <ol>
+          <li>Unzip <b id="zip-name"></b>.</li>
+          <li>Put the folder on any web host with https: GitHub Pages, Netlify, Cloudflare Pages or your own.</li>
+          <li>Tell planners its address with <b id="network-name"></b> at the end, such as <code id="address"></code>. In Rain Date, that goes into <b>Add a vendor</b>.</li>
+        </ol>
+        <p>The zip also holds <b>settings.json</b>, your answers as one file. This starter keeps receipts in each visitor's browser. <a href="{{REPO}}/blob/main/docs/vendor-kit.md#before-you-take-real-bookings">What to change before you take real moves</a>.</p>
+      </section>
+    </main>
+    <footer><p>Rain Date is open source under the Apache License 2.0. The site you download is yours to change.</p></footer>
+  </body>
+</html>

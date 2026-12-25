@@ -132,6 +132,22 @@ try {
   await checkAccess(page, "phone");
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
 
+  // A business makes its own site. The workflow unzips it and runs the challenge's check on it.
+  const maker = await open();
+  await maker.getByRole("link", { name: "Make your own desk" }).click();
+  await maker.getByRole("button", { name: "Download my site" }).click();
+  await maker.getByRole("alert").getByText("Give your business name.").waitFor();
+  await maker.getByRole("button", { name: "Fill in an example" }).click();
+  await maker.getByText("Could JS-101 move from").waitFor();
+  await checkAccess(maker, "make");
+  await shot(maker, "make", { fullPage: true });
+  const [made] = await Promise.all([maker.waitForEvent("download"), maker.getByRole("button", { name: "Download my site" }).click()]);
+  assert.equal(made.suggestedFilename(), "juniper-sound.zip");
+  await made.saveAs(`${OUT}/made/juniper-sound.zip`);
+  await maker.getByText("Your site is in your downloads").waitFor();
+  await maker.setViewportSize({ width: 390, height: 844 });
+  await shot(maker, "make-phone", { fullPage: true });
+
   // Phones.
   const phone = await open({ width: 390, height: 844 });
   await ask(phone);

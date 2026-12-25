@@ -46,6 +46,13 @@ jobs:
           sed '/"example"/d' vendors/bounce.json > my-shop.json
           node tools/build.mjs --only my-shop.json --base http://127.0.0.1:8080/
           cd agentic-web && node conformance/check_site.mjs http://127.0.0.1:8080/ --local-site | tee /dev/stderr | grep -q "^Result: PASS"
+      - name: A site made on the "Make your own desk" page, as a visitor downloads it
+        run: |
+          unzip -q test-results/made/juniper-sound.zip -d made-site
+          node tools/serve.mjs made-site --port 8082 &
+          sleep 1
+          cd agentic-web && node conformance/check_site.mjs http://127.0.0.1:8082/ --local-site | tee /dev/stderr | grep -q "^Result: PASS"
+          rm -r ../test-results/made
       - name: Keep the pictures on the media branch
         if: always() && github.ref == 'refs/heads/main'
         env: { GITHUB_TOKEN: "${{ github.token }}" }

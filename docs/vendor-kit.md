@@ -2,6 +2,10 @@
 
 One settings file makes a complete agentic website for a small business: a page with its terms, a booking form, an assistant that answers for it, and the [move desk](move-desk.md) that lets planners ask which days are free.
 
+**Without any tools:** fill in [Make your own desk](https://soho7895-blip.github.io/rain-date/make/) and download the finished site as a zip. It is put together in your browser, and it is the same site that the commands below build. The zip also holds your answers as `settings.json`.
+
+**With Node 22:**
+
 ```sh
 cp vendors/bounce.json my-shop.json     # then edit it
 node tools/build.mjs --only my-shop.json

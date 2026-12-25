@@ -6,7 +6,7 @@ An outdoor party has a road permit, tents, a food truck, a band and a bouncy cas
 
 Rain Date asks every vendor's own agentic website which days it can do, finds the day that works for all of them, and then moves the bookings one at a time in the order that costs least if someone says no.
 
-[Open the planner](https://soho7895-blip.github.io/rain-date/) · [Watch the demo, 1:46](https://youtu.be/yHqg6ymfTtM) · [A vendor's own site](https://soho7895-blip.github.io/rain-date/desks/band/) · [The contract between them](docs/move-desk.md) · [Give a business its own desk](docs/vendor-kit.md)
+[Open the planner](https://soho7895-blip.github.io/rain-date/) · [Watch the demo, 1:46](https://youtu.be/yHqg6ymfTtM) · [A vendor's own site](https://soho7895-blip.github.io/rain-date/desks/band/) · [The contract between them](docs/move-desk.md) · [Make your own desk](https://soho7895-blip.github.io/rain-date/make/)
 
 The event, the vendors, their prices and their calendars are examples. Nothing is really booked.
 
@@ -93,7 +93,8 @@ Any provider that speaks the OpenAI chat format works, a local one included. **C
 | --- | --- |
 | `site/` | The planner |
 | `site/js/all-or-none/` | The library: order, run state and desk client. Plain modules, no dependencies |
-| `vendor-kit/`, `vendors/` | One kit, and one JSON file per vendor |
+| `vendor-kit/`, `vendors/` | One kit, and one JSON file per vendor. [How to use it](docs/vendor-kit.md) |
+| `site/make/` | The page that makes a vendor's site from a form, in the browser |
 | `shared/` | Dates, drawing helpers and styles both use |
 | `tools/`, `tests/`, `video/` | Build, tests, and the script of the demo video |
 | `vendor/agentify-website/` | The challenge's reference runtime, unchanged |

@@ -2,15 +2,18 @@
 //
 //   node tools/build.mjs [--base https://example.org/rain-date/] [--desks desks.json]
 //   node tools/build.mjs --only my-shop.json     one vendor's site, at the root of dist/
+//   --out folder                                 write there instead of dist/
 //
 // --base is where the planner will be served. Vendor sites go under it unless --desks
 // names a JSON file of {"marquee": "https://marquee.example/", ...} for other origins.
 import { execFileSync } from "node:child_process";
-import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseExternalAgent } from "../vendor/agentify-website/runtime/kernel.js";
 import { safeName } from "../vendor/agentify-website/runtime/runner.js";
+import { configModule, deskValues, token } from "../site/make/desk-site.js";
 import { manifest } from "./manifest.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -25,7 +28,7 @@ const option = name => {
 };
 const BASE = new URL(option("--base") || "https://soho7895-blip.github.io/rain-date/").href;
 const deskHosts = option("--desks") ? JSON.parse(await readFile(option("--desks"), "utf8")) : {};
-const DIST = path.join(ROOT, "dist");
+const DIST = path.resolve(option("--out") || path.join(ROOT, "dist"));
 
 const read = file => readFile(path.join(ROOT, file), "utf8");
 const escape = text => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -55,12 +58,7 @@ function buildNetwork(out, network) {
 
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
 
-async function buildDesk(config, out) {
-  const values = {
-    ID: config.id, NAME: config.name, NETWORK: config.network, TRADE: config.trade, TRADE_LOWER: config.trade[0].toLowerCase() + config.trade.slice(1),
-    ABOUT: config.about, PHONE: config.phone, EMAIL: config.email, COLOR: config.color, REF: config.bookings[0].ref, PLANNER: BASE, REPO,
-    INITIALS: config.name.replace(/^The /, "").split(" ").map(word => word[0]).slice(0, 2).join(""),
-  };
+async function buildDesk(config, out, values = deskValues(config, { base: BASE, repo: REPO })) {
   await mkdir(out, { recursive: true });
   await copyCommon(out);
   await cp(path.join(ROOT, "vendor-kit/js"), path.join(out, "js"), { recursive: true });
@@ -72,7 +70,7 @@ async function buildDesk(config, out) {
   const page = (await read("vendor-kit/index.html")).replace("{{FOOTER}}", () => footer);
   await writeFile(path.join(out, "index.html"), fill(page, values, escape));
   await writeFile(path.join(out, "favicon.svg"), fill(await read("vendor-kit/favicon.svg"), values, escape));
-  await writeFile(path.join(out, "js/config.js"), `// Written by tools/build.mjs from vendors/${config.id}.json.\nexport const CONFIG = ${JSON.stringify(config, null, 2)};\n\n// The planners whose pages may open this vendor's move window.\nexport const PLANNERS = ${JSON.stringify(config.planners || [new URL(BASE).origin])};\n`);
+  await writeFile(path.join(out, "js/config.js"), configModule(config, config.planners || [new URL(BASE).origin]));
   await writeFile(path.join(out, `${config.network}.hocon`), fill(await read("vendor-kit/network.hocon"), values));
   const queries = [...(await readFile(path.join(out, `${config.network}.hocon`), "utf8")).match(/"sample_queries": \[([^\]]*)\]/)[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
   await writeFile(path.join(out, "agent-manifest.json"), json(manifest({
@@ -82,6 +80,30 @@ async function buildDesk(config, out) {
   })));
   await writeFile(path.join(out, "links.json"), json({ version: 1, networks: { [config.network]: {} } }));
   buildNetwork(out, config.network);
+}
+
+/**
+ * What the "Make your own desk" page needs: the files that differ between vendors, with
+ * tokens for the values, and the names of the files that every vendor's site shares.
+ */
+async function buildTemplate(sample) {
+  const out = await mkdtemp(path.join(tmpdir(), "desk-"));
+  const names = ["ID", "NAME", "NETWORK", "TRADE", "TRADE_LOWER", "ABOUT", "PHONE", "EMAIL", "COLOR", "REF", "INITIALS"];
+  const values = { ...Object.fromEntries(names.map(name => [name, token(name)])), PLANNER: BASE, REPO };
+  await buildDesk({ id: values.ID, name: values.NAME, network: values.NETWORK, trade: values.TRADE, color: values.COLOR, bookings: [] }, out, values);
+  const template = { from: `../${path.relative(DIST, sample).split(path.sep).join("/")}/`, planners: [new URL(BASE).origin], shared: [], files: [{ path: ".nojekyll", text: "" }] };
+  const entries = await readdir(out, { recursive: true, withFileTypes: true });
+  for (const entry of entries.filter(item => item.isFile())) {
+    const full = path.join(entry.parentPath, entry.name);
+    const name = path.relative(out, full).split(path.sep).join("/");
+    if (name === "js/config.js") continue;
+    const text = await readFile(full, "utf8");
+    if (/qq[A-Za-z_]+?qq/.test(name + text)) template.files.push({ path: name, text });
+    else template.shared.push(name);
+  }
+  template.shared.sort();
+  await rm(out, { recursive: true });
+  await writeFile(path.join(DIST, "make/template.json"), json(template));
 }
 
 async function buildPlanner(configs) {
@@ -94,6 +116,7 @@ async function buildPlanner(configs) {
   })), null, 2)};\n`);
   const links = configs.map(config => `<li><a href="${escape(site(config))}">${escape(config.name)}</a><span>${escape(config.trade)}, booking ${escape(config.bookings[0].ref)}</span></li>`).join("");
   await writeFile(path.join(DIST, "index.html"), fill(await read("site/index.html"), { BASE, REPO, DESK_LINKS: links }));
+  await writeFile(path.join(DIST, "make/index.html"), fill(await read("site/make/index.html"), { REPO }));
   const hocon = fill(await read("site/rain_date.hocon"), {
     LINK_LABELS: configs.map(config => `        ${JSON.stringify(url(config))}: ${JSON.stringify(config.name)}`).join(",\n"),
     PEER_LINES: configs.map(config => `- ${config.trade}: ask ${safeName(parseExternalAgent(url(config), new URL(url(config)).origin).agentName)}.`).join("\n"),
@@ -125,6 +148,7 @@ if (only) {
   configs.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   await buildPlanner(configs);
   for (const config of configs) await buildDesk(config, path.join(DIST, "desks", config.id));
+  await buildTemplate(path.join(DIST, "desks/band"));
   console.log(`Built the planner and ${configs.length} vendor sites for ${BASE}`);
 }
 await writeFile(path.join(DIST, ".nojekyll"), "");
