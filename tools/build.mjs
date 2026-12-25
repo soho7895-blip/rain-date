@@ -105,7 +105,7 @@ async function buildPlanner(configs) {
     brand: "Rain Date", network: "rain_date", frontMan: "rain_date_planner",
     description: "Compare days, ask vendors, read their replies and write the notice for an outdoor event that rain may move.",
     queries, peers: [...new Set(configs.map(config => new URL(url(config)).origin))],
-    tools: ["get_event", "ask_vendors", "record_reply", "set_needed", "set_limits", "choose_day", "get_notice_facts", "set_notice", "safest_order"],
+    tools: ["get_event", "ask_vendors", "get_reply_form", "record_reply", "set_needed", "set_limits", "choose_day", "get_notice_facts", "set_notice", "safest_order"],
     color: "#22343f",
   })));
   await writeFile(path.join(DIST, "links.json"), json({ version: 1, networks: { rain_date: {} } }));

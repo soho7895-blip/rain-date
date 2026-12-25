@@ -171,6 +171,15 @@ export class EventStore extends EventTarget {
     return ["done", "undone"].includes(this.status());
   }
 
+  /** What someone reading a vendor's reply has to choose from, and nothing more. */
+  replyForm() {
+    const { event } = this.state;
+    return {
+      vendors: event.bookings.filter(booking => booking.kind === "phone").map(({ id, name }) => ({ id, name })),
+      days: candidateDays(event).slice(1).map(date => ({ date, day: longDate(date) })),
+    };
+  }
+
   // ---- Settings ----
 
   locked() {

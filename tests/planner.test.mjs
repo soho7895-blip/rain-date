@@ -233,7 +233,7 @@ test("a pasted reply reaches the board through its own agent", async () => {
   const { id } = store.addVendor({ name: "Priya Sound", what: "PA" });
   const model = new ScriptedModel([
     { tool: "reply_reader", arguments: { request: "Priya Sound: sunday 2nd wk fine, 40 for van" } },
-    { tool: "website_get_event" },
+    { tool: "website_get_reply_form" },
     { tool: "website_record_reply", arguments: { vendorId: id, freeDays: [day(8)], moveFeeCents: 4000 } },
     { text: "Recorded one Sunday, $40." },
     { text: "Noted." },
@@ -242,7 +242,8 @@ test("a pasted reply reaches the board through its own agent", async () => {
   assert.equal(store.booking(id).answer.ok, true);
   assert.equal(store.comparison().best, day(8));
   const offered = model.calls[1].tools.map(tool => tool.function.name);
-  assert.ok(!offered.includes("website_choose_day") && !offered.includes("website_ask_vendors"), "the reader of strangers' text can only record");
+  assert.deepEqual(offered.sort(), ["render_cruse", "website_get_reply_form", "website_record_reply"], "the reader of strangers' text can only record");
+  assert.deepEqual(model.results(2)[0].result.vendors, [{ id, name: "Priya Sound" }]);
 });
 
 test("no agent is ever offered a way to move a booking", async () => {

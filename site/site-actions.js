@@ -24,15 +24,22 @@ export function registerActions(actions) {
     execute: () => App.page.askAll(),
   });
   actions.register({
+    name: "get_reply_form",
+    description: "Read the vendors who answer by phone or message, with their ids, and the days being compared. Changes nothing. Call it before record_reply.",
+    effect: "read",
+    inputSchema: NONE,
+    execute: () => store().replyForm(),
+  });
+  actions.register({
     name: "record_reply",
-    description: "Write down what a vendor without a site said, when the visitor pastes or tells you the reply. Read get_event first for the vendor id and the compared days. Record only what the reply says: a day it does not mention is not free. Never guess a fee.",
+    description: "Write down what a vendor without a site said, when the visitor pastes or tells you the reply. Call get_reply_form first for the vendor id and the compared days. Record only what the reply says: a day it does not mention is not free. Never guess a fee.",
     effect: "write",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       required: ["vendorId", "freeDays"],
       properties: {
-        vendorId: { type: "string", maxLength: 40, description: "Vendor id from get_event." },
+        vendorId: { type: "string", maxLength: 40, description: "Vendor id from get_reply_form." },
         freeDays: { type: "array", maxItems: 25, items: { type: "string", format: "date" }, description: "The compared days they said they can do, YYYY-MM-DD." },
         moveFeeCents: cents("Their fee to move, in cents. Leave out if they named none."),
         undoFeeCents: cents("Their fee to go back to the old day, in cents. Leave out unless they said."),
