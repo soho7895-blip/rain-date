@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+# One at a time: two publishes at once collide.
+concurrency:
+  group: site
+
 jobs:
   test:
     runs-on: ubuntu-latest
