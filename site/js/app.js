@@ -188,7 +188,7 @@ export class App {
     const name = h("input", { required: true, maxLength: 80, autocomplete: "off" });
     const date = h("input", { type: "date", required: true, min: addDays(this.store.today(), 1), value: given.day });
     const yes = await this.dialog(`Plan a new day with ${given.vendor}?`, [
-      h("p", {}, `This starts your own event with ${given.vendor}, booking ${given.ref}, from ${hostOf(given.url)}. Add everyone else you booked next. It stays in this browser.`),
+      h("p", {}, `This starts your own event with ${given.vendor}, booking ${given.ref}, from ${hostOf(given.url).replace(/\/$/, "")}. Add everyone else you booked next. It stays in this browser.`),
       h("label", {}, "What is your event called?", name),
       h("label", {}, "Which day is it on now?", date),
     ], "Start", "Not now", () => {

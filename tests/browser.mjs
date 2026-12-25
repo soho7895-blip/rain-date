@@ -162,7 +162,7 @@ try {
   await checkAccess(customer, "arrive");
   await shot(customer, "arrive");
   await customer.getByLabel("What is your event called?").fill("Mill Lane fete");
-  await customer.getByRole("button", { name: "Start" }).click();
+  await customer.getByRole("dialog").getByRole("button", { name: "Start" }).click();
   await customer.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
   await customer.getByRole("button", { name: /^Ask Juniper Sound/ }).click();
   await customer.getByRole("dialog").getByRole("button", { name: "Ask them" }).click();

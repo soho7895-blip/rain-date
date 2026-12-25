@@ -199,7 +199,7 @@ test("a link from a vendor's own page fills in a form and nothing more", async (
   const arrived = App.page.arrive({ ...givenVendor(link()), vendor: "<b>Juniper</b>", day: addDays(store.today(), 9) });
   const box = $("dialog");
   assert.match(box.textContent, /Plan a new day with <b>Juniper<\/b>\?/);
-  assert.match(box.textContent, /from juniper\.example\/\. Add everyone/);
+  assert.match(box.textContent, /from juniper\.example\. Add everyone/);
   box.querySelector(".plain").click();
   await arrived;
   assert.equal(JSON.stringify(store.state.event), before, "Not now changes nothing");
