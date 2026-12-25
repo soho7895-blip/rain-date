@@ -65,6 +65,21 @@ test("once everyone answers, the board names the best day and why others fail", 
   assert.match(text("#main-action"), /Plan the move/);
 });
 
+test("the questions that need no AI are answered from the board", () => {
+  const [best, order, without] = document.querySelectorAll("#quick-answers button");
+  const answer = () => text(".quick-answer");
+  best.click();
+  assert.match(answer(), /Everyone can do it, for \$80, with a \d+% chance of rain\. Calling the event off would cost \$890/);
+  order.click();
+  assert.match(answer(), /Bellwether Marquees, then Bounceworks, .*then The Low Tide Five\. .*going back costs \$25 at worst\. The other way round it could cost \$\d+/);
+  const pick = $("#quick-answers select");
+  assert.equal(pick.options.length, 5);
+  pick.value = "kitchen";
+  without.click();
+  assert.match(answer(), /^Without Copper Kettle Kitchen, you could move to .* New: /);
+  assert.equal(store.state.chosen, null, "a question changes nothing");
+});
+
 test("the plan asks the dearest to undo last", () => {
   const result = store.chooseDay(day(8));
   assert.equal(result.ok, true);

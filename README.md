@@ -6,7 +6,7 @@ An outdoor party has a road permit, tents, a food truck, a band and a bouncy cas
 
 Rain Date asks every vendor's own agentic website which days it can do, finds the day that works for all of them, and then moves the bookings one at a time in the order that costs least if someone says no.
 
-[Open the planner](https://soho7895-blip.github.io/rain-date/) · [A vendor's own site](https://soho7895-blip.github.io/rain-date/desks/band/) · [The contract between them](docs/move-desk.md) · [Give a business its own desk](docs/vendor-kit.md)
+[Open the planner](https://soho7895-blip.github.io/rain-date/) · [Watch the demo, 1:46](https://youtu.be/yHqg6ymfTtM) · [A vendor's own site](https://soho7895-blip.github.io/rain-date/desks/band/) · [The contract between them](docs/move-desk.md) · [Give a business its own desk](docs/vendor-kit.md)
 
 The event, the vendors, their prices and their calendars are examples. Nothing is really booked.
 
@@ -17,7 +17,7 @@ The event, the vendors, their prices and their calendars are examples. Nothing i
 3. Press **Plan the move**, then open each vendor's window in the order shown. Every window is on that vendor's site.
 4. In the band's window, press **say no**. The page works out how to take the other four back: $25. If the band had been asked first, the worst case would have been $175.
 
-None of this needs an AI key. To use the assistant, add your own key in its AI model settings and ask, for example, "Could we do the Friday if the bouncy castle can't come?" or paste a text message from a vendor who has no website.
+None of this needs an AI key, and neither do the **quick answers** beside the assistant: which day, who to ask first, and what changes if a vendor can't come. To use the assistant, sign in with Otari or add your own key from any OpenAI-compatible provider in its AI model settings, and ask, for example, "Could we do the Friday if the bouncy castle can't come?" or paste a text message from a vendor who has no website.
 
 ## The idea
 

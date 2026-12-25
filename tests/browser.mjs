@@ -66,6 +66,12 @@ try {
   assert.equal(requests.filter(url => url.startsWith(DESKS)).length, 0, "no vendor is contacted before the visitor agrees");
   await ask(page);
   await shot(page, "answers", { fullPage: true });
+  await page.getByRole("button", { name: "Who do we ask first?" }).click();
+  await page.getByText("going back costs $25 at worst").waitFor();
+  await page.locator("#quick-answers select").selectOption("band");
+  await page.getByRole("button", { name: "What if they can't come:" }).click();
+  await page.getByText("Without The Low Tide Five, you could move to Saturday").waitFor();
+  await shot(page, "quick", { fullPage: true });
   await page.getByRole("button", { name: /^Plan the move to/ }).click();
   await checkAccess(page, "plan");
   await shot(page, "plan");

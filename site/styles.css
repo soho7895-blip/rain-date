@@ -137,6 +137,13 @@ summary { cursor: pointer; font-weight: 600; }
 /* The assistant */
 .assistant { margin-top: 84px; display: grid; grid-template-columns: minmax(250px, 340px) minmax(0, 1fr); gap: 24px 48px; align-items: start; }
 .assistant-intro > * + * { margin-top: 14px; }
+.quick { background: var(--paper); border-radius: 14px; padding: 18px; display: grid; gap: 10px; justify-items: start; }
+.quick h3 { font-size: 17px; }
+.quick button { font-size: 15.5px; text-align: left; }
+.quick-without { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.quick-without select { font: inherit; font-size: 15.5px; max-width: 100%; padding: 7px 8px; border: 1.5px solid #8b9ca6; border-radius: 8px; background: #fff; color: inherit; }
+.quick-answer:empty { display: none; }
+.quick-answer { border-top: 1px solid var(--line); padding-top: 10px; font-size: 16px; }
 #agent-app {
   --ns-font: Archivo, sans-serif;
   --ns-bg: #ffffff; --ns-fg: #22343f; --ns-primary: #22343f; --ns-accent: #22343f;

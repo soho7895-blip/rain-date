@@ -7,6 +7,7 @@ import { h } from "./dom.js";
 import { EventStore } from "./event-store.js";
 import { exampleForecast, findPlaces, liveForecast } from "./forecast.js";
 import { candidateDays } from "./planner.js";
+import { QuickAnswers } from "./quick-answers.js";
 import { View } from "./view.js";
 
 const hostOf = url => {
@@ -28,6 +29,7 @@ export class App {
       pickPlace: () => this.placeDialog(),
       startAgain: () => this.startAgain(),
     });
+    this.quick = new QuickAnswers(store, document.querySelector("#quick-answers"));
     document.querySelector("#own-event").addEventListener("click", () => this.eventDialog());
     document.querySelector("#add-vendor").addEventListener("click", () => this.vendorDialog());
     document.querySelector("#start-again").addEventListener("click", () => this.startAgain());
