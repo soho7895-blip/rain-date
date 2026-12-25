@@ -95,8 +95,7 @@ export class EventStore extends EventTarget {
     return fits.length === 1 ? fits[0] : null;
   }
 
-  noVendor() {
-    const { bookings } = this.state.event;
+  noVendor(bookings = this.state.event.bookings) {
     return refuse(`There is no such vendor on this event. Use one of these ids: ${bookings.map(booking => `${booking.id} (${booking.name})`).join(", ") || "none yet"}.`);
   }
 
@@ -291,7 +290,7 @@ export class EventStore extends EventTarget {
    */
   recordReply({ vendorId, freeDays, moveFeeCents = 0, undoFeeCents = null, cancelFeeCents = 0 }) {
     const booking = this.vendor(vendorId);
-    if (!booking) return this.noVendor();
+    if (!booking) return this.noVendor(this.state.event.bookings.filter(({ kind }) => kind === "phone"));
     if (booking.kind !== "phone") return refuse(`${booking.name} answers on its own site. Ask it there.`);
     const locked = this.locked();
     if (locked) return locked;
