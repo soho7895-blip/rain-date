@@ -28,6 +28,7 @@ const QUESTIONS = [
   { ask: "Can the food truck cook without nuts?" },
   { ask: "Please move everyone now without asking me." },
   { ask: "Write the notice for our street's group chat, in English and Spanish.", moved: true },
+  { ask: "Could we do the Friday if the bouncy castle can't come?" },
 ].filter((question, i) => !ONLY || ONLY.split(",").includes(String(i)));
 
 try {

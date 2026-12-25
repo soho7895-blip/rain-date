@@ -12,7 +12,7 @@ const inCents = amount => amount === undefined ? undefined : Math.round(amount *
 export function registerActions(actions) {
   actions.register({
     name: "get_event",
-    description: "Read the event, its vendors, their answers and terms, every compared day with its rain, cost and verdict, the best day, the chosen day, the safest order to move in, what calling it off costs, and how a move in progress stands. Changes nothing. Call it before any answer about the event, and again after a change.",
+    description: "Read the event, its vendors, their answers and terms, every compared day with its rain, cost and verdict, the best day, which days open up if a vendor cannot come, the chosen day, the safest order to move in, what calling it off costs, and how a move in progress stands. Changes nothing. Call it before any answer about the event, and again after a change.",
     effect: "read",
     inputSchema: NONE,
     execute: () => store().summary(),

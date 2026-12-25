@@ -3,6 +3,7 @@
 // rules. Methods refuse with {ok: false, reason} before changing anything.
 import { addDays, demoEventDate, isDate, localDate, longDate, money, shortDate, weekdayName } from "./dates.js";
 import { exampleForecast } from "./forecast.js";
+import { withoutAnswer } from "./quick-answers.js";
 import { cancelCost, candidateDays, compareDays, planFor } from "./planner.js";
 import { drop, nextStep, recordMove, recordUndo, retry, runStatus, startRun, toTakeBack } from "./all-or-none/run.js";
 
@@ -141,6 +142,7 @@ export class EventStore extends EventTarget {
         moveTerms: booking.answer?.moveTerms,
         goingBack: booking.answer?.undo?.text,
         cancelling: booking.answer?.cancel?.text,
+        ifTheyCannotCome: withoutAnswer(this.state, booking.id),
       })),
       days: days.map(day => ({
         date: day.date,
@@ -153,7 +155,7 @@ export class EventStore extends EventTarget {
         without: names(day.without),
         tooWet: day.sky === "wet" || day.sky === "chancy" || undefined,
       })),
-      bestDay: best,
+      bestDay: best && { date: best, day: longDate(best) },
       chosenDay: chosen,
       plan: plan && { day: longDate(plan.date), order: names(plan.order), fees: money(plan.costCents), worstCaseToGoBack: money(plan.worst.cents) },
       callingItOff: event.bookings.every(booking => booking.answer) ? money(cancelCost(event)) : "unknown until every vendor has answered",

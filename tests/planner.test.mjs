@@ -16,7 +16,8 @@ const { TraceBus } = await import("../dist/runtime/trace.js");
 const { Desk, ReceiptStore } = await import("../dist/desks/band/js/desk.js");
 const { candidateDays } = await import("../dist/js/planner.js");
 const { calendarFile } = await import("../dist/js/calendar.js");
-const { addDays } = await import("../dist/js/dates.js");
+const { addDays, longDate } = await import("../dist/js/dates.js");
+const { withoutAnswer } = await import("../dist/js/quick-answers.js");
 
 const store = App.page.store;
 const $ = selector => document.querySelector(selector);
@@ -47,6 +48,14 @@ test("the page opens on the rain, with one thing to do", () => {
   assert.equal(document.querySelectorAll("#board thead .day").length, 8);
   assert.equal(document.querySelectorAll("#board tbody .cell.waiting").length, 7 * 5);
   assert.match(text("#forecast-source"), /Example forecast, made up/);
+});
+
+test("the assistant reads the page's own answer to a vendor who can't come", async () => {
+  await askAll();
+  const { bookings, bestDay } = store.summary();
+  assert.deepEqual(bestDay, { date: day(8), day: longDate(day(8)) });
+  for (const booking of bookings) assert.equal(booking.ifTheyCannotCome, withoutAnswer(store.state, booking.id));
+  assert.match(bookings.find(booking => booking.id === "bounce").ifTheyCannotCome, /^Without Bounceworks, you could move to /);
 });
 
 test("once everyone answers, the board names the best day and why others fail", async () => {
