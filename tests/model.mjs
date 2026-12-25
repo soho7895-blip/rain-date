@@ -49,7 +49,7 @@ try {
     await page.getByRole("dialog").getByRole("button", { name: "Ask them" }).click();
     await page.locator("#board td.yes").first().waitFor();
     await page.waitForTimeout(2500);
-    const days = await page.locator("#board thead th.day").evaluateAll(heads => heads.slice(1).map(head => `${head.querySelector(".weekday").textContent} ${head.querySelector(".date").textContent}`.toLowerCase()));
+    const days = await page.locator("#board thead th.day").evaluateAll(heads => heads.slice(1).filter(head => parseInt(head.querySelector(".chance").textContent, 10) < 40).map(head => `${head.querySelector(".weekday").textContent} ${head.querySelector(".date").textContent}`.toLowerCase()));
     const text = typeof ask === "string" ? ask : ask({ sat: days.find(day => day.startsWith("sat")), sun: days.find(day => day.startsWith("sun")) });
     await page.locator("#ns-input").fill(text);
     const start = Date.now();

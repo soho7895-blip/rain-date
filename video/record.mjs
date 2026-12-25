@@ -34,7 +34,7 @@ const context = await chromium.launchPersistentContext(await mkdtemp(path.join(t
   headless: false,
   viewport: null,
   ignoreDefaultArgs: ["--enable-automation"],
-  args: ["--window-position=0,0", `--window-size=${SCREEN.width / SCALE},${SCREEN.page / SCALE}`, `--force-device-scale-factor=${SCALE}`, "--no-first-run", "--test-type"],
+  args: [`--force-device-scale-factor=${SCALE}`, "--no-first-run", "--test-type"],
 });
 // Chrome asks before a public page may reach a model on this computer.
 await context.grantPermissions(["local-network-access"], { origin: new URL(SITE).origin }).catch(() => {});
@@ -46,6 +46,16 @@ await context.addInitScript(([router, model]) => {
   sessionStorage.setItem("nsweb-byok-router", router);
 }, [MODEL_URL, MODEL]);
 const page = context.pages()[0] || await context.newPage();
+
+/** Put a window somewhere on the screen, in the page's own pixels. */
+async function place(target, bounds) {
+  const session = await context.newCDPSession(target);
+  const { windowId } = await session.send("Browser.getWindowForTarget");
+  await session.send("Browser.setWindowBounds", { windowId, bounds: { windowState: "normal" } });
+  await session.send("Browser.setWindowBounds", { windowId, bounds });
+  await session.detach();
+}
+await place(page, { left: 0, top: 0, width: SCREEN.width / SCALE, height: SCREEN.page / SCALE });
 page.on("dialog", dialog => dialog.dismiss());
 await page.goto(SITE);
 await page.waitForFunction(() => !/Connecting/.test(document.querySelector("#assistant-status").textContent));
@@ -142,6 +152,7 @@ async function answer(name, action, seconds = 0.45) {
   await point(opener, { seconds });
   const [popup] = await Promise.all([page.waitForEvent("popup"), opener.click()]);
   await popup.locator("#panel-title").waitFor();
+  await place(popup, { left: 860, top: 60, width: 580, height: 660 });
   await sleep(0.25);
   await press(popup.getByRole("button", { name: action }), { seconds });
   return popup;
@@ -149,6 +160,8 @@ async function answer(name, action, seconds = 0.45) {
 const confirmed = async name => { await step(name).getByText(/Confirmed, receipt/).waitFor(); await sleep(0.3); };
 
 try {
+  // Take the focus from the address bar.
+  await page.mouse.click(8, 300);
   await glide(1200, 620, 0.2);
   await part("rain", async () => {
     await sleep(1);
@@ -180,8 +193,9 @@ try {
     const cell = (name, column) => page.locator("#board tr", { hasText: name }).locator(":scope > *").nth(column);
     await point(cell("Low Tide", saturday), { seconds: 0.8 });
     await sleep(2.4);
-    await point(cell("Bounceworks", saturday), { seconds: 0.6 });
-    await sleep(2);
+    await scrollTo(page.locator("#board"), -0.13, 0.5);
+    await point(cell("Bounceworks", saturday), { seconds: 0.5 });
+    await sleep(1.6);
     await point(cell("Kettle", best), { seconds: 0.8 });
     await sleep(0.8);
     await scrollTo(page.locator("#board tfoot"), 0.7, 0.6);
@@ -235,8 +249,9 @@ try {
   await page.locator("#board td.yes").first().waitFor();
   await sleep(2);
   const days = await page.locator("#board thead th.day").evaluateAll(heads => heads.map(head => ({ name: `${head.querySelector(".weekday").textContent} ${head.querySelector(".date").textContent}`.toLowerCase(), chance: parseInt(head.querySelector(".chance").textContent, 10) })));
-  const sunday = days.slice(1).find(day => day.name.startsWith("sun"));
-  const saturday = days.slice(1).find(day => day.name.startsWith("sat"));
+  const dry = days.filter(day => day.chance < 40);
+  const sunday = dry.find(day => day.name.startsWith("sun"));
+  const saturday = dry.find(day => day.name.startsWith("sat"));
   const message = `Priya Sound texted: "hiya! ${saturday.name} no can do sorry, ${sunday.name} is fine, id need 40 dollars for the van". Please note that.`;
   await scrollTo(page.locator("#assistant"), 0.04, 0.1);
   const input = page.locator("#ns-input");

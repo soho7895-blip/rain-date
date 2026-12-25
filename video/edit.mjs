@@ -12,7 +12,7 @@ const json = async file => JSON.parse(await readFile(file, "utf8"));
 const cuts = await json(path.join(RECORDING, "cuts.json"));
 const lengths = await json(path.join(VOICE, "lengths.json"));
 const script = await json(new URL("script.json", import.meta.url));
-const words = Object.fromEntries(script.map(line => [line.id, line.say]));
+const words = Object.fromEntries(script.map(line => [line.id, line.show]));
 
 const filters = [];
 const labels = [];
@@ -23,7 +23,7 @@ let count = 0;
 for (const { id, pieces } of cuts) {
   starts.push([id, time]);
   // Captions share the narration's time by their length.
-  const lines = captionLines(words[id]);
+  const lines = words[id];
   const letters = lines.reduce((sum, line) => sum + line.length, 0);
   let at = time;
   for (const line of lines) {
@@ -38,17 +38,6 @@ for (const { id, pieces } of cuts) {
     if (piece.speed > 1) captions.push({ from: time, to: time + length, text: `Played ${piece.speed}× faster`, note: true });
     time += length;
   }
-}
-
-/** Split a line of narration into captions of at most about 95 characters. */
-function captionLines(text) {
-  const parts = text.match(/[^.:]+[.:]+(?=\s|$)|[^.:]+$/g).map(part => part.trim());
-  const lines = [];
-  for (const part of parts) {
-    if (lines.length && lines.at(-1).length + part.length < 95) lines[lines.length - 1] += ` ${part}`;
-    else lines.push(part);
-  }
-  return lines;
 }
 
 const two = value => String(Math.floor(value)).padStart(2, "0");
